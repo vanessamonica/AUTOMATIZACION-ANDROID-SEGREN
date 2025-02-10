@@ -1,0 +1,27 @@
+package com.example.trabajo;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class OperariosActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_operarios);
+
+        Button btnCompletar = findViewById(R.id.btn_completar_formulario);
+        Button btnHistoricos = findViewById(R.id.btn_revisar_historicos);
+
+        btnCompletar.setOnClickListener(v -> {
+            startActivity(new Intent(OperariosActivity.this, FormularioActivity.class));
+        });
+
+        btnHistoricos.setOnClickListener(v -> {
+            startActivity(new Intent(this, HistoricosActivity.class));
+        });
+    }
+}
