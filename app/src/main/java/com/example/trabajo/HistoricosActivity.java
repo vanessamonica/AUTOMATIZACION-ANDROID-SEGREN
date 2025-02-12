@@ -39,7 +39,7 @@ public class HistoricosActivity extends AppCompatActivity {
                     if (task.isSuccessful()) {
                         for (QueryDocumentSnapshot document : task.getResult()) {
                             Formulario form = document.toObject(Formulario.class);
-                            form.setId(document.getId()); // Opcional: guardar ID del documento
+                            form.setId(document.getId()); // Opcional: guardar el ID del documento
                             formularios.add(form);
                         }
                         adapter = new FormularioAdapter(formularios);

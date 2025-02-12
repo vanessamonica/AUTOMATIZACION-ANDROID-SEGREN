@@ -4,8 +4,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    app:cardCornerRadius="12dp"
     app:cardElevation="4dp"
-    android:layout_marginBottom="8dp">
+    android:layout_margin="8dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -13,31 +14,80 @@
         android:orientation="vertical"
         android:padding="16dp">
 
+        <!-- Nombre y Apellidos -->
         <TextView
             android:id="@+id/tvNombre"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:text="Nombre Apellido"
             android:textSize="18sp"
-            android:textStyle="bold"/>
+            android:textStyle="bold"
+            android:textColor="@color/text_primary"/>
 
+        <!-- DNI -->
         <TextView
             android:id="@+id/tvDni"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:text="DNI: "
+            android:textSize="14sp"
+            android:textColor="@color/text_secondary"
             android:layout_marginTop="4dp"/>
 
-        <TextView
-            android:id="@+id/tvLugar"
+        <!-- Fecha y Lugar en una fila -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp">
+
+            <TextView
+                android:id="@+id/tvFecha"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Fecha: "
+                android:textSize="14sp"
+                android:textColor="@color/text_secondary"/>
+
+            <TextView
+                android:id="@+id/tvLugar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Lugar: "
+                android:textSize="14sp"
+                android:textColor="@color/text_secondary"/>
+        </LinearLayout>
+
+        <!-- Tensión -->
+        <TextView
+            android:id="@+id/tvTension"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tensión: "
+            android:textSize="14sp"
+            android:textColor="@color/text_secondary"
             android:layout_marginTop="4dp"/>
 
+        <!-- Checkboxes seleccionados -->
         <TextView
-            android:id="@+id/tvFecha"
+            android:id="@+id/tvCheckboxes"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/gray"/>
+            android:text="EPP: "
+            android:textSize="14sp"
+            android:textColor="@color/text_secondary"
+            android:layout_marginTop="8dp"/>
+
+        <!-- Firma (imagen) -->
+        <ImageView
+            android:id="@+id/ivFirma"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginTop="8dp"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
 
     </LinearLayout>
 </androidx.cardview.widget.CardView>
