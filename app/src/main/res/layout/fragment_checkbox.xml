@@ -23,77 +23,77 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <!-- Título -->
-            <TextView
-                android:id="@+id/tvDatos"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:gravity="center"
-                android:text="Seleccione sus EPP"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <!-- Contenedor de Checkboxes -->
             <LinearLayout
-                android:id="@+id/linearLayoutCheckboxes"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:orientation="vertical">
-                <!-- Los CheckBoxes se agregarán dinámicamente desde el código -->
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <!-- Título -->
+                <TextView
+                    android:id="@+id/tvDatos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:gravity="center"
+                    android:text="Seleccione sus EPP"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <!-- Contenedor de Checkboxes -->
+                <LinearLayout
+                    android:id="@+id/linearLayoutCheckboxes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:orientation="vertical">
+                    <!-- Los CheckBoxes se agregarán dinámicamente desde el código -->
+                </LinearLayout>
+
+                <!-- Imagen de referencia (igual tamaño que el SignaturePad) -->
+                <ImageView
+                    android:id="@+id/imagenEpp"
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp"
+                    android:layout_marginBottom="16dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/imagen_epp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:text="Firme en el siguiente apartado:"
+                    android:textStyle="bold" />
+                <!-- Área para la firma -->
+                <com.github.gcacace.signaturepad.views.SignaturePad
+                    android:id="@+id/signaturePad"
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp"
+                    android:layout_marginBottom="16dp"
+                    android:background="@android:color/white"
+                    app:maxWidth="5dp"
+                    app:minWidth="3dp"
+                    app:penColor="@android:color/black"
+                    tools:ignore="MissingClass" />
+
+                <!-- Botón de guardar con estilo -->
+                <Button
+                    android:id="@+id/btn_guardar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:backgroundTint="@color/primary_color"
+                    android:padding="12dp"
+                    android:text="Guardar Formulario"
+                    android:textAllCaps="false"
+                    android:textColor="@android:color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:background="@drawable/button_background"/>
+
             </LinearLayout>
-
-            <!-- Imagen de referencia (igual tamaño que el SignaturePad) -->
-            <ImageView
-                android:id="@+id/imagenEpp"
-                android:layout_width="match_parent"
-                android:layout_height="200dp"
-                android:layout_marginBottom="16dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/imagen_epp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Firme en el siguiente apartado:"
-                android:textStyle="bold" />
-            <!-- Área para la firma -->
-            <com.github.gcacace.signaturepad.views.SignaturePad
-                android:id="@+id/signaturePad"
-                android:layout_width="match_parent"
-                android:layout_height="200dp"
-                android:layout_marginBottom="16dp"
-                android:background="@android:color/white"
-                app:maxWidth="5dp"
-                app:minWidth="3dp"
-                app:penColor="@android:color/black"
-                tools:ignore="MissingClass" />
-
-            <!-- Botón de guardar con estilo -->
-            <Button
-                android:id="@+id/btn_guardar"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:backgroundTint="@color/primary_color"
-                android:padding="12dp"
-                android:text="Guardar Formulario"
-                android:textAllCaps="false"
-                android:textColor="@android:color/white"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:background="@drawable/button_background"/>
-
-        </LinearLayout>
         </ScrollView>
     </androidx.cardview.widget.CardView>
 </androidx.constraintlayout.widget.ConstraintLayout>
