@@ -292,9 +292,28 @@ public class HistoricosActivity extends AppCompatActivity {
         });
     }
 
+<<<<<<< HEAD
     private void openHistoricosSub(String subestacion) {
         Intent intent = new Intent(HistoricosActivity.this, HistoricosSubActivity.class);
         intent.putExtra("subestacion", subestacion);
         startActivity(intent);
+=======
+    private void cargarDatos() {
+        db.collection("formularios")
+                .get()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        for (QueryDocumentSnapshot document : task.getResult()) {
+                            Formulario form = document.toObject(Formulario.class);
+                            form.setId(document.getId()); // Opcional: guardar el ID del documento
+                            formularios.add(form);
+                        }
+                        adapter = new FormularioAdapter(formularios);
+                        recyclerView.setAdapter(adapter);
+                    } else {
+                        Toast.makeText(this, "Error al cargar datos", Toast.LENGTH_SHORT).show();
+                    }
+                });
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
     }
 }

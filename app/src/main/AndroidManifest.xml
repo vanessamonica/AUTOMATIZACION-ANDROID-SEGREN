@@ -26,10 +26,15 @@
             tools:ignore="Instantiatable" />
         <activity
             android:name=".HistoricosActivity"
+<<<<<<< HEAD
             android:exported="false"
             />
         <activity android:name=".FormularioHostActivity" />
         <activity android:name=".HistoricosSubActivity" />
+=======
+            android:exported="false"/>
+        <activity android:name=".FormularioHostActivity" />
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
     </application>
 
 </manifest>

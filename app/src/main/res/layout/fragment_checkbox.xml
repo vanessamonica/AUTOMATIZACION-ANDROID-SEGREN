@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<<<<<<< HEAD
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -26,6 +27,26 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+=======
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="4dp"
+        android:layout_margin="8dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
             android:orientation="vertical"
             android:padding="16dp">
 
@@ -34,20 +55,34 @@
                 android:id="@+id/tvDatos"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+<<<<<<< HEAD
                 android:layout_marginBottom="16dp"
                 android:gravity="center"
                 android:text="Seleccione sus EPP"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
+=======
+                android:text="Seleccione sus EPP"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:textColor="@color/text_primary"
+                android:layout_marginBottom="16dp" />
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
 
             <!-- Contenedor de Checkboxes -->
             <LinearLayout
                 android:id="@+id/linearLayoutCheckboxes"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+<<<<<<< HEAD
                 android:layout_marginBottom="16dp"
                 android:orientation="vertical">
+=======
+                android:orientation="vertical"
+                android:layout_marginBottom="16dp">
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
                 <!-- Los CheckBoxes se agregarán dinámicamente desde el código -->
             </LinearLayout>
 
@@ -56,26 +91,46 @@
                 android:id="@+id/imagenEpp"
                 android:layout_width="match_parent"
                 android:layout_height="200dp"
+<<<<<<< HEAD
                 android:layout_marginBottom="16dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/imagen_epp" />
+=======
+                android:src="@drawable/imagen_epp"
+                android:scaleType="fitCenter"
+                android:layout_marginBottom="16dp" />
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+<<<<<<< HEAD
                 android:layout_marginTop="5dp"
                 android:text="Firme en el siguiente apartado:"
                 android:textStyle="bold" />
+=======
+                android:text="Firme en el siguiente apartado:"
+                android:textStyle="bold"
+                android:layout_marginTop="5dp"/>
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
             <!-- Área para la firma -->
             <com.github.gcacace.signaturepad.views.SignaturePad
                 android:id="@+id/signaturePad"
                 android:layout_width="match_parent"
                 android:layout_height="200dp"
+<<<<<<< HEAD
                 android:layout_marginBottom="16dp"
                 android:background="@android:color/white"
                 app:maxWidth="5dp"
                 app:minWidth="3dp"
                 app:penColor="@android:color/black"
+=======
+                android:background="@android:color/white"
+                app:penColor="@android:color/black"
+                app:minWidth="3dp"
+                app:maxWidth="5dp"
+                android:layout_marginBottom="16dp"
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
                 tools:ignore="MissingClass" />
 
             <!-- Botón de guardar con estilo -->
@@ -83,6 +138,7 @@
                 android:id="@+id/btn_guardar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+<<<<<<< HEAD
                 android:layout_marginTop="16dp"
                 android:backgroundTint="@color/primary_color"
                 android:padding="12dp"
@@ -98,3 +154,19 @@
     </androidx.cardview.widget.CardView>
 </androidx.constraintlayout.widget.ConstraintLayout>
 
+=======
+                android:text="Guardar Formulario"
+                android:textAllCaps="false"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:backgroundTint="@color/primary_color"
+                android:textColor="@android:color/white"
+                android:padding="12dp"
+                android:layout_marginTop="16dp" />
+
+        </LinearLayout>
+
+    </androidx.cardview.widget.CardView>
+
+</ScrollView>
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3

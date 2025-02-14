@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
+<<<<<<< HEAD
 import android.provider.Settings;
 import java.text.Normalizer;
 import android.util.Base64;
@@ -15,6 +16,16 @@ import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 import android.widget.Button;
+=======
+import android.util.Base64;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
 
 import androidx.fragment.app.Fragment;
 
@@ -28,7 +39,10 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+<<<<<<< HEAD
 import java.util.Locale;
+=======
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
 import java.util.Map;
 
 public class CheckboxFragment extends Fragment {
@@ -38,6 +52,7 @@ public class CheckboxFragment extends Fragment {
     private FirebaseFirestore db;
     private FirebaseAuth mAuth;
 
+<<<<<<< HEAD
 
     // Definimos las opciones base para cada categoría
     private final List<String> cat1 = Arrays.asList(
@@ -65,12 +80,15 @@ public class CheckboxFragment extends Fragment {
     // Mapa anidado: clave (lugar normalizado) -> (clave tensión normalizada -> lista de opciones)
     private Map<String, Map<String, List<String>>> eppMapping;
 
+=======
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
     public CheckboxFragment() {
         // Constructor vacío requerido
     }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+<<<<<<< HEAD
         View view = inflater.inflate(R.layout.fragment_checkbox, container, false);
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
@@ -78,6 +96,15 @@ public class CheckboxFragment extends Fragment {
         // Inicializar el mapa de opciones EPP
         initEppMapping();
 
+=======
+        // Infla el layout para este fragmento (asegúrate de crear fragment_checkbox.xml)
+        View view = inflater.inflate(R.layout.fragment_checkbox, container, false);
+
+        // Inicializar Firebase
+        mAuth = FirebaseAuth.getInstance();
+        db = FirebaseFirestore.getInstance();
+
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
         // Obtener datos del Bundle (enviados desde FormularioFragment)
         Bundle bundle = getArguments();
         String dni = bundle.getString("dni");
@@ -88,12 +115,21 @@ public class CheckboxFragment extends Fragment {
         long fechaMillis = bundle.getLong("fecha", 0);
         Date fechaSeleccionada = new Date(fechaMillis);
 
+<<<<<<< HEAD
+=======
+        // Inicializar vistas
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
         linearLayoutCheckboxes = view.findViewById(R.id.linearLayoutCheckboxes);
         signaturePad = view.findViewById(R.id.signaturePad);
         Button btnGuardar = view.findViewById(R.id.btn_guardar);
 
+<<<<<<< HEAD
         // Configurar los CheckBoxes según el lugar y la tensión
         configurarCheckboxes(lugar, tension);
+=======
+        // Configurar los checkboxes según el lugar
+        configurarCheckboxes(lugar);
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
 
         // Configuración del SignaturePad
         signaturePad.setPenColor(Color.BLACK);
@@ -105,6 +141,7 @@ public class CheckboxFragment extends Fragment {
         return view;
     }
 
+<<<<<<< HEAD
     /**
      * Inicializa el mapa de EPP para cada lugar y tensión.
      * Las claves se almacenan en minúsculas y sin acentos.
@@ -365,17 +402,60 @@ public class CheckboxFragment extends Fragment {
                     LinearLayout.LayoutParams.WRAP_CONTENT);
             params.setMargins(0, 8, 0, 8);
             checkBox.setLayoutParams(params);
+=======
+    private void configurarCheckboxes(String lugar) {
+        // Limpiar checkboxes anteriores
+        linearLayoutCheckboxes.removeAllViews();
+
+        List<String> eppItems = new ArrayList<>();
+
+        if (lugar != null) {
+            if (lugar.equalsIgnoreCase("SOCABAYA")) {
+                eppItems.addAll(Arrays.asList(
+                        "Traje completo ignífugo categoría 1(25 cal/cm²)",
+                        "Botas dieléctricas",
+                        "Guantes dieléctricos(clase 2)",
+                        "Capucha contra arco eléctrico",
+                        "Pértiga y detector de tensión"
+                ));
+            } else if (lugar.equalsIgnoreCase("JESUS")) {
+                eppItems.addAll(Arrays.asList(
+                        "Traje completo ignífugo categoría 4(> 40 cal/cm²)",
+                        "Botas dieléctricas",
+                        "Guantes dieléctricos (clase 4)",
+                        "Capucha completa con visor contra arco",
+                        "Pértiga y detector de tensión"
+                ));
+            }
+        }
+
+        // Crear y agregar los CheckBox al LinearLayout
+        for (String item : eppItems) {
+            CheckBox checkBox = new CheckBox(getActivity());
+            checkBox.setText(item);
+            checkBox.setLayoutParams(new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT));
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
             linearLayoutCheckboxes.addView(checkBox);
         }
     }
 
     private void guardarFormulario(String dni, String nombres, String apellidos, String lugar, String tension, Date fechaSeleccionada) {
+<<<<<<< HEAD
+=======
+        // Validar campos básicos
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
         if (dni == null || nombres == null || apellidos == null ||
                 dni.isEmpty() || nombres.isEmpty() || apellidos.isEmpty()) {
             Toast.makeText(getActivity(), "Complete todos los campos", Toast.LENGTH_SHORT).show();
             return;
         }
 
+<<<<<<< HEAD
+=======
+        // Obtener firma del SignaturePad
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
         Bitmap firmaBitmap = signaturePad.getSignatureBitmap();
         String firmaBase64 = "";
         if (firmaBitmap != null) {
@@ -384,6 +464,10 @@ public class CheckboxFragment extends Fragment {
             firmaBase64 = Base64.encodeToString(byteArrayOutputStream.toByteArray(), Base64.DEFAULT);
         }
 
+<<<<<<< HEAD
+=======
+        // Obtener los checkboxes seleccionados
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
         ArrayList<String> checkboxesSeleccionados = new ArrayList<>();
         int childCount = linearLayoutCheckboxes.getChildCount();
         for (int i = 0; i < childCount; i++) {
@@ -396,8 +480,12 @@ public class CheckboxFragment extends Fragment {
             }
         }
 
+<<<<<<< HEAD
         String deviceId = Settings.Secure.getString(getActivity().getContentResolver(), Settings.Secure.ANDROID_ID);
 
+=======
+        // Crear objeto para guardar en Firestore
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
         Map<String, Object> formulario = new HashMap<>();
         formulario.put("dni", dni);
         formulario.put("nombres", nombres);
@@ -407,6 +495,7 @@ public class CheckboxFragment extends Fragment {
         formulario.put("fecha", fechaSeleccionada);
         formulario.put("firma", firmaBase64);
         formulario.put("checkboxes", checkboxesSeleccionados);
+<<<<<<< HEAD
         formulario.put("deviceId", deviceId);
 
         db.collection("subestaciones")
@@ -415,6 +504,14 @@ public class CheckboxFragment extends Fragment {
                 .add(formulario)
                 .addOnSuccessListener(documentReference -> {
                     Toast.makeText(getActivity(), "Datos guardados correctamente ✅", Toast.LENGTH_SHORT).show();
+=======
+
+        db.collection("formularios")
+                .add(formulario)
+                .addOnSuccessListener(documentReference -> {
+                    Toast.makeText(getActivity(), "Datos guardados correctamente ✅", Toast.LENGTH_SHORT).show();
+                    // Redirigir a la vista que contiene los botones "Completar formularios" y "revisar históricos"
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
                     Intent intent = new Intent(getActivity(), OperariosActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
                     startActivity(intent);

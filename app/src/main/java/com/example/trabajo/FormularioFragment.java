@@ -3,9 +3,12 @@ package com.example.trabajo;
 import android.app.DatePickerDialog;
 import android.graphics.Color;
 import android.os.Bundle;
+<<<<<<< HEAD
 import android.text.InputFilter;
 import android.text.Spanned;
 import android.util.Base64;
+=======
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,6 +17,10 @@ import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
+<<<<<<< HEAD
+=======
+import android.widget.Spinner;
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
 import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
@@ -24,8 +31,11 @@ import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+<<<<<<< HEAD
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+=======
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
 
 public class FormularioFragment extends Fragment {
 
@@ -52,6 +62,7 @@ public class FormularioFragment extends Fragment {
         calendario = Calendar.getInstance();
 
         // Configurar el mapa de tensiones
+<<<<<<< HEAD
         lugaresTension.put("Socabaya", Arrays.asList("10kV", "33kV", "138kV", "220kV"));
         lugaresTension.put("Parque Industrial", Arrays.asList("10kV", "33kV", "138kV"));
         lugaresTension.put("Jesus", Arrays.asList("10kV", "22.9kV", "33kV", "138kV"));
@@ -86,6 +97,10 @@ public class FormularioFragment extends Fragment {
         lugaresTension.put("Bella Unión", Arrays.asList("22.9kV", "60kV"));
         lugaresTension.put("Chala", Arrays.asList("22.9kV", "60kV"));
         lugaresTension.put("Central Atico", Arrays.asList("10kV", "0.6kV"));
+=======
+        lugaresTension.put("SOCABAYA", Arrays.asList("10KV", "33KV", "138KV", "220KV"));
+        lugaresTension.put("JESUS", Arrays.asList("10KV", "22.9", "33", "138"));
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
 
         // Inicializar vistas
         etDni = view.findViewById(R.id.et_dni);
@@ -96,6 +111,7 @@ public class FormularioFragment extends Fragment {
         spTension = view.findViewById(R.id.sp_tension);
         Button btnSiguiente = view.findViewById(R.id.btn_siguiente);
 
+<<<<<<< HEAD
         // Establecer restricciones para DNI y nombres
         // Para DNI: se puede establecer un filtro de longitud en el XML o aquí
         etDni.setFilters(new InputFilter[] { new InputFilter.LengthFilter(8) });
@@ -117,6 +133,12 @@ public class FormularioFragment extends Fragment {
 
         etFecha.setOnClickListener(v -> mostrarDatePicker(dateSetListener));
 
+=======
+        etFecha.setOnClickListener(v -> mostrarDatePicker(dateSetListener));
+
+
+        // Configurar el Spinner de lugares
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
         // Configurar el AutoCompleteTextView para lugares con su adapter
         ArrayAdapter<CharSequence> adapterLugar = ArrayAdapter.createFromResource(
                 getActivity(),
@@ -124,6 +146,7 @@ public class FormularioFragment extends Fragment {
                 android.R.layout.simple_dropdown_item_1line);
         spLugar.setAdapter(adapterLugar);
 
+<<<<<<< HEAD
         spLugar.setOnItemClickListener((parent, view1, position, id) -> {
             String lugarSeleccionado = parent.getItemAtPosition(position).toString();
             actualizarTensiones(lugarSeleccionado);
@@ -132,14 +155,34 @@ public class FormularioFragment extends Fragment {
         spLugar.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view1, int position, long id) {
+=======
+// Usar OnItemClickListener para detectar la selección
+        spLugar.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                String lugarSeleccionado = parent.getItemAtPosition(position).toString();
+                actualizarTensiones(lugarSeleccionado);
+            }
+        });
+
+
+        spLugar.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
                 actualizarTensiones(parent.getItemAtPosition(position).toString());
             }
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
         });
 
+<<<<<<< HEAD
         btnSiguiente.setOnClickListener(v -> {
             // Validaciones:
+=======
+        // Al pulsar el botón se valida y se pasa al fragmento de Checkbox
+        btnSiguiente.setOnClickListener(v -> {
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
             if (etFecha.getText().toString().isEmpty()) {
                 Toast.makeText(getActivity(), "Seleccione una fecha", Toast.LENGTH_SHORT).show();
                 return;
@@ -150,6 +193,7 @@ public class FormularioFragment extends Fragment {
                 Toast.makeText(getActivity(), "Complete todos los campos", Toast.LENGTH_SHORT).show();
                 return;
             }
+<<<<<<< HEAD
             // Validar DNI: 8 dígitos
             String dniStr = etDni.getText().toString().trim();
             if (dniStr.length() != 8 || !dniStr.matches("\\d{8}")) {
@@ -163,18 +207,30 @@ public class FormularioFragment extends Fragment {
                 Toast.makeText(getActivity(), "Los nombres y apellidos solo deben contener letras", Toast.LENGTH_SHORT).show();
                 return;
             }
+=======
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
 
             // Crear instancia del fragmento CheckboxFragment y pasarle los datos mediante Bundle
             CheckboxFragment checkboxFragment = new CheckboxFragment();
             Bundle bundle = new Bundle();
+<<<<<<< HEAD
             bundle.putString("dni", dniStr);
             bundle.putString("nombres", nombresStr);
             bundle.putString("apellidos", apellidosStr);
+=======
+            bundle.putString("dni", etDni.getText().toString());
+            bundle.putString("nombres", etNombres.getText().toString());
+            bundle.putString("apellidos", etApellidos.getText().toString());
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
             bundle.putString("lugar", spLugar.getText().toString());
             bundle.putString("tension", spTension.getText().toString());
             bundle.putLong("fecha", calendario.getTimeInMillis());
             checkboxFragment.setArguments(bundle);
 
+<<<<<<< HEAD
+=======
+            // Reemplazar el fragmento actual por CheckboxFragment
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
             getActivity().getSupportFragmentManager().beginTransaction()
                     .replace(R.id.fragment_container, checkboxFragment)
                     .addToBackStack(null)
@@ -211,5 +267,10 @@ public class FormularioFragment extends Fragment {
         } else {
             spTension.setAdapter(null);
         }
+<<<<<<< HEAD
     }
+=======
+
+}
+>>>>>>> f5f22d434c617be38942203b34a890ff4add4ab3
 }
