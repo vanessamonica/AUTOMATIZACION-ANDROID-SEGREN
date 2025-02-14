@@ -1,8 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="lugares">
-        <item>SOCABAYA</item>
-        <item>JESUS</item>
-        <item>PARQUE INDUSTRIAL</item>
+        <item>Socabaya</item>
+        <item>Parque Industrial</item>
+        <item>Jesus</item>
+        <item>Chilina</item>
+        <item>San Lázaro</item>
+        <item>Challapampa</item>
+        <item>San Luis</item>
+        <item>Goyeneche</item>
+        <item>Cono Norte</item>
+        <item>Paucarpata</item>
+        <item>Tiabaya</item>
+        <item>Porongoche</item>
+        <item>Lambramani</item>
+        <item>Real Plaza</item>
+        <item>Base Islay</item>
+        <item>Mollendo</item>
+        <item>Matarani</item>
+        <item>Agua Lima</item>
+        <item>Cocachacra</item>
+        <item>Chucarapi</item>
+        <item>Reparticion</item>
+        <item>Majes</item>
+        <item>Corire</item>
+        <item>Chuquibamba</item>
+        <item>Camaná</item>
+        <item>Jahuay</item>
+        <item>La huerta</item>
+        <item>Ocoña</item>
+        <item>Caravelí</item>
+        <item>Callalli</item>
+        <item>Bella Unión</item>
+        <item>Chala</item>
+        <item>Central Atico</item>
     </string-array>
 </resources>

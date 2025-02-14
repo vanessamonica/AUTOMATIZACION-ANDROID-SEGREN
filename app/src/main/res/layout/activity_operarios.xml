@@ -4,19 +4,41 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
+    android:gravity="center"
     android:padding="16dp">
 
+    <!-- Texto indicativo -->
+    <TextView
+        android:id="@+id/tv_selection"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Seleccione una opción:"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:textColor="@android:color/black"
+        android:layout_marginBottom="24dp"/>
+
+    <!-- Botón para Completar Formulario -->
     <Button
         android:id="@+id/btn_completar_formulario"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Completar Formulario"
+        android:textAllCaps="false"
+        android:textSize="16sp"
+        android:textColor="@android:color/white"
+        android:background="@drawable/button_background"
         android:layout_marginBottom="16dp"/>
 
+    <!-- Botón para Revisar Históricos -->
     <Button
         android:id="@+id/btn_revisar_historicos"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Revisar Históricos"/>
+        android:text="Revisar Históricos"
+        android:textAllCaps="false"
+        android:textSize="16sp"
+        android:textColor="@android:color/white"
+        android:background="@drawable/button_background"/>
 
 </LinearLayout>
