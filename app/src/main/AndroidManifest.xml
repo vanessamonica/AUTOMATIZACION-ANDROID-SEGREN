@@ -22,13 +22,14 @@
             </intent-filter>
         </activity>
         <activity android:name=".OperariosActivity" />
-        <activity android:name=".FormularioActivity" />
-        <activity android:name=".CheckboxActivity" />
         <activity android:name=".LoginSupervisoresActivity"
             tools:ignore="Instantiatable" />
         <activity
             android:name=".HistoricosActivity"
-            android:exported="false"/>
+            android:exported="false"
+            />
+        <activity android:name=".FormularioHostActivity" />
+        <activity android:name=".HistoricosSubActivity" />
     </application>
 
 </manifest>
