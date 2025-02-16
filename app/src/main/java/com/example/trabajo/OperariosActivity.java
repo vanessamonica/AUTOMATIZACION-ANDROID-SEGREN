@@ -17,7 +17,7 @@ public class OperariosActivity extends AppCompatActivity {
         Button btnHistoricos = findViewById(R.id.btn_revisar_historicos);
 
         btnCompletar.setOnClickListener(v -> {
-            startActivity(new Intent(OperariosActivity.this, FormularioActivity.class));
+            startActivity(new Intent(OperariosActivity.this, FormularioHostActivity.class));
         });
 
         btnHistoricos.setOnClickListener(v -> {

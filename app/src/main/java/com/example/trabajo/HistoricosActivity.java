@@ -33,19 +33,20 @@ public class HistoricosActivity extends AppCompatActivity {
     }
 
     private void cargarDatos() {
-        db.collection("formularios")
+        db.collectionGroup("formularios")
                 .get()
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
+                        formularios.clear();
                         for (QueryDocumentSnapshot document : task.getResult()) {
                             Formulario form = document.toObject(Formulario.class);
-                            form.setId(document.getId()); // Opcional: guardar ID del documento
+                            form.setId(document.getId());
                             formularios.add(form);
                         }
                         adapter = new FormularioAdapter(formularios);
                         recyclerView.setAdapter(adapter);
                     } else {
-                        Toast.makeText(this, "Error al cargar datos", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(HistoricosActivity.this, "Error al cargar datos", Toast.LENGTH_SHORT).show();
                     }
                 });
     }
