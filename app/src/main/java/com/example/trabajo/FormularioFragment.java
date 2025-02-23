@@ -18,74 +18,33 @@ import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
 
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+
 import java.text.SimpleDateFormat;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.HashMap;
+import java.util.Map;
 
 public class FormularioFragment extends Fragment {
-
     private EditText etDni, etNombres, etApellidos, etFecha;
     private AutoCompleteTextView spLugar, spTension;
     private Calendar calendario;
-    private HashMap<String, List<String>> lugaresTension = new HashMap<>();
-
-    private DatePickerDialog.OnDateSetListener dateSetListener = (view, year, month, dayOfMonth) -> {
-        calendario.set(Calendar.YEAR, year);
-        calendario.set(Calendar.MONTH, month);
-        calendario.set(Calendar.DAY_OF_MONTH, dayOfMonth);
-        actualizarFechaEnEditText();
-    };
-
-    public FormularioFragment() {
-        // Constructor vacío requerido
-    }
+    private FirebaseFirestore db;
+    private ArrayAdapter<String> lugaresAdapter, tensionesAdapter;
+    // Mapa para relacionar el nombre mostrado con el ID real del documento en Firestore
+    private Map<String, String> lugaresMapping = new HashMap<>();
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        // Infla el layout para este fragmento (asegúrate de crear fragment_formulario.xml)
         View view = inflater.inflate(R.layout.fragment_formulario, container, false);
         calendario = Calendar.getInstance();
-
-        // Configurar el mapa de tensiones
-        lugaresTension.put("Socabaya", Arrays.asList("10kV", "33kV", "138kV", "220kV"));
-        lugaresTension.put("Parque Industrial", Arrays.asList("10kV", "33kV", "138kV"));
-        lugaresTension.put("Jesus", Arrays.asList("10kV", "22.9kV", "33kV", "138kV"));
-        lugaresTension.put("Chilina", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("San Lázaro", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("Challapampa", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("San Luis", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("Goyeneche", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("Cono Norte", Arrays.asList("10kV", "22.9kV", "33kV"));
-        lugaresTension.put("Paucarpata", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("Tiabaya", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("Porongoche", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("Lambramani", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("Real Plaza", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("Base Islay", Arrays.asList("10kV", "33kV", "138kV"));
-        lugaresTension.put("Mollendo", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("Matarani", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("Agua Lima", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("La Curva", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("Cocachacra", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("Chucarapi", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("Reparticion", Arrays.asList("10kV", "22.9kV", "138kV"));
-        lugaresTension.put("Majes", Arrays.asList("10kV", "22.9kV", "60kV", "138kV"));
-        lugaresTension.put("Corire", Arrays.asList("22.9kV", "60kV"));
-        lugaresTension.put("Chuquibamba", Arrays.asList("22.9kV", "60kV"));
-        lugaresTension.put("Camaná", Arrays.asList("10kV", "22.9kV", "138kV"));
-        lugaresTension.put("Jahuay", Arrays.asList("22.9kV", "33kV"));
-        lugaresTension.put("La huerta", Arrays.asList("22.9kV", "33kV", "60kV", "138kV"));
-        lugaresTension.put("Ocoña", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("Caravelí", Arrays.asList("10kV", "33kV"));
-        lugaresTension.put("Callalli", Arrays.asList("22.9kV", "60kV", "138kV"));
-        lugaresTension.put("Bella Unión", Arrays.asList("22.9kV", "60kV"));
-        lugaresTension.put("Chala", Arrays.asList("22.9kV", "60kV"));
-        lugaresTension.put("Central Atico", Arrays.asList("10kV", "0.6kV"));
+        db = FirebaseFirestore.getInstance();
 
         // Inicializar vistas
         etDni = view.findViewById(R.id.et_dni);
@@ -96,87 +55,62 @@ public class FormularioFragment extends Fragment {
         spTension = view.findViewById(R.id.sp_tension);
         Button btnSiguiente = view.findViewById(R.id.btn_siguiente);
 
-        // Establecer restricciones para DNI y nombres
-        // Para DNI: se puede establecer un filtro de longitud en el XML o aquí
-        etDni.setFilters(new InputFilter[] { new InputFilter.LengthFilter(8) });
+        // Configuración de fecha
+        etFecha.setOnClickListener(v -> mostrarDatePicker());
 
-        // Para nombres y apellidos: solo letras y espacios.
-        InputFilter soloLetrasFilter = new InputFilter() {
-            Pattern pattern = Pattern.compile("[a-zA-Z ]+");
-            @Override
-            public CharSequence filter(CharSequence source, int start, int end, Spanned dest, int dstart, int dend) {
-                Matcher matcher = pattern.matcher(source);
-                if (!matcher.matches()) {
-                    return "";
+        etDni.setFilters(new InputFilter[] {
+                new InputFilter.LengthFilter(8),
+                new InputFilter() {
+                    @Override
+                    public CharSequence filter(CharSequence source, int start, int end, Spanned dest, int dstart, int dend) {
+                        for (int i = start; i < end; i++) {
+                            if (!Character.isDigit(source.charAt(i))) {
+                                return "";
+                            }
+                        }
+                        return null;
+                    }
                 }
-                return null;
-            }
-        };
-        etNombres.setFilters(new InputFilter[]{ soloLetrasFilter });
-        etApellidos.setFilters(new InputFilter[]{ soloLetrasFilter });
-
-        etFecha.setOnClickListener(v -> mostrarDatePicker(dateSetListener));
-
-        // Configurar el AutoCompleteTextView para lugares con su adapter
-        ArrayAdapter<CharSequence> adapterLugar = ArrayAdapter.createFromResource(
-                getActivity(),
-                R.array.lugares,
-                android.R.layout.simple_dropdown_item_1line);
-        spLugar.setAdapter(adapterLugar);
-
-        spLugar.setOnItemClickListener((parent, view1, position, id) -> {
-            String lugarSeleccionado = parent.getItemAtPosition(position).toString();
-            actualizarTensiones(lugarSeleccionado);
         });
 
+
+        // Cargar lugares desde Firestore
+        loadLugaresFromFirestore();
+
+        // Cuando se selecciona un lugar, se obtiene el ID real desde el mapa
+        spLugar.setOnItemClickListener((parent, view1, position, id) -> {
+            String displaySelected = parent.getItemAtPosition(position).toString();
+            String lugarId = lugaresMapping.get(displaySelected);
+            actualizarTensiones(lugarId);
+        });
         spLugar.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view1, int position, long id) {
-                actualizarTensiones(parent.getItemAtPosition(position).toString());
+                String displaySelected = parent.getItemAtPosition(position).toString();
+                String lugarId = lugaresMapping.get(displaySelected);
+                actualizarTensiones(lugarId);
             }
             @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
+            public void onNothingSelected(AdapterView<?> parent) { }
         });
 
         btnSiguiente.setOnClickListener(v -> {
-            // Validaciones:
-            if (etFecha.getText().toString().isEmpty()) {
-                Toast.makeText(getActivity(), "Complete todos los campos", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            if (etDni.getText().toString().trim().isEmpty() ||
-                    etNombres.getText().toString().trim().isEmpty() ||
-                    etApellidos.getText().toString().trim().isEmpty() ||
-                    spLugar.getText().toString().trim().isEmpty() ||
-                    spTension.getText().toString().trim().isEmpty()) {
-                Toast.makeText(getActivity(), "Complete todos los campos", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            // Validar DNI: 8 dígitos
-            String dniStr = etDni.getText().toString().trim();
-            if (dniStr.length() != 8 || !dniStr.matches("\\d{8}")) {
-                Toast.makeText(getActivity(), "El DNI debe contener 8 dígitos", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            // Validar nombres y apellidos: solo letras y espacios
-            String nombresStr = etNombres.getText().toString().trim();
-            String apellidosStr = etApellidos.getText().toString().trim();
-            if (!nombresStr.matches("[a-zA-Z ]+") || !apellidosStr.matches("[a-zA-Z ]+")) {
-                Toast.makeText(getActivity(), "Los nombres y apellidos solo deben contener letras", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            // Crear instancia del fragmento CheckboxFragment y pasarle los datos mediante Bundle
-            CheckboxFragment checkboxFragment = new CheckboxFragment();
+            if (!validarCampos()) return;
+            // Recupera el display seleccionado y obtiene el ID real
+            String displayLugar = spLugar.getText().toString().trim();
+            String lugarId = lugaresMapping.get(displayLugar);
+            // Preparar el Bundle con los datos (usando el ID real para 'lugar')
             Bundle bundle = new Bundle();
-            bundle.putString("dni", dniStr);
-            bundle.putString("nombres", nombresStr);
-            bundle.putString("apellidos", apellidosStr);
-            bundle.putString("lugar", spLugar.getText().toString());
-            bundle.putString("tension", spTension.getText().toString());
+            bundle.putString("dni", etDni.getText().toString().trim());
+            bundle.putString("nombres", etNombres.getText().toString().trim());
+            bundle.putString("apellidos", etApellidos.getText().toString().trim());
+            bundle.putString("lugar", lugarId);
+            bundle.putString("tension", spTension.getText().toString().trim());
             bundle.putLong("fecha", calendario.getTimeInMillis());
-            checkboxFragment.setArguments(bundle);
 
+            // Navegar al siguiente fragmento (CheckboxFragment)
+            CheckboxFragment checkboxFragment = new CheckboxFragment();
+            checkboxFragment.setArguments(bundle);
             getActivity().getSupportFragmentManager().beginTransaction()
                     .replace(R.id.fragment_container, checkboxFragment)
                     .addToBackStack(null)
@@ -186,9 +120,52 @@ public class FormularioFragment extends Fragment {
         return view;
     }
 
-    private void mostrarDatePicker(DatePickerDialog.OnDateSetListener listener) {
+    // Método para cargar lugares desde Firestore y transformar los nombres para visualización
+    private void loadLugaresFromFirestore() {
+        db.collection("lugares")
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    List<String> lugaresList = new ArrayList<>();
+                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                        String id = doc.getId(); // p.ej., "ocona"
+                        String displayName = capitalizeWords(id); // p.ej., "Ocoña"
+                        // Guarda la relación displayName -> id
+                        lugaresMapping.put(displayName, id);
+                        lugaresList.add(displayName);
+                    }
+                    lugaresAdapter = new ArrayAdapter<>(getActivity(),
+                            android.R.layout.simple_dropdown_item_1line, lugaresList);
+                    spLugar.setAdapter(lugaresAdapter);
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(getActivity(), "Error cargando lugares", Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    // Método para actualizar las tensiones (voltajes) para el lugar seleccionado.
+    private void actualizarTensiones(String lugar) {
+        db.collection("lugares").document(lugar)
+                .get()
+                .addOnSuccessListener(documentSnapshot -> {
+                    List<String> voltajes = (List<String>) documentSnapshot.get("voltajes");
+                    if (voltajes != null) {
+                        tensionesAdapter = new ArrayAdapter<>(getActivity(),
+                                android.R.layout.simple_dropdown_item_1line, voltajes);
+                        spTension.setAdapter(tensionesAdapter);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(getActivity(), "Error cargando tensiones", Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    private void mostrarDatePicker() {
         DatePickerDialog dialog = new DatePickerDialog(getActivity(),
-                listener,
+                (view, year, month, dayOfMonth) -> {
+                    calendario.set(year, month, dayOfMonth);
+                    SimpleDateFormat sdf = new SimpleDateFormat("EEEE, d 'de' MMMM 'de' yyyy", new Locale("es", "ES"));
+                    etFecha.setText(sdf.format(calendario.getTime()));
+                },
                 calendario.get(Calendar.YEAR),
                 calendario.get(Calendar.MONTH),
                 calendario.get(Calendar.DAY_OF_MONTH));
@@ -196,22 +173,41 @@ public class FormularioFragment extends Fragment {
         dialog.show();
     }
 
-    private void actualizarFechaEnEditText() {
-        SimpleDateFormat sdf = new SimpleDateFormat("EEEE, d 'de' MMMM 'de' yyyy", new Locale("es", "ES"));
-        etFecha.setText(sdf.format(calendario.getTime()));
-        etFecha.setTextColor(Color.BLACK);
+    private boolean validarCampos() {
+        String dni = etDni.getText().toString().trim();
+        String nombres = etNombres.getText().toString().trim();
+        String apellidos = etApellidos.getText().toString().trim();
+        String fechaText = etFecha.getText().toString().trim();
+        String lugar = spLugar.getText().toString().trim();
+        String tension = spTension.getText().toString().trim();
+        if (dni.isEmpty() || nombres.isEmpty() || apellidos.isEmpty() || fechaText.isEmpty() ||
+                lugar.isEmpty() || tension.isEmpty()) {
+            Toast.makeText(getActivity(), "Complete todos los campos", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        if (!dni.matches("\\d{8}")) {
+            Toast.makeText(getActivity(), "El DNI debe contener 8 dígitos", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        return true;
     }
 
-    private void actualizarTensiones(String lugar) {
-        List<String> tensiones = lugaresTension.get(lugar);
-        if (tensiones != null) {
-            ArrayAdapter<String> adapterTension = new ArrayAdapter<>(
-                    getActivity(),
-                    android.R.layout.simple_dropdown_item_1line,
-                    tensiones);
-            spTension.setAdapter(adapterTension);
-        } else {
-            spTension.setAdapter(null);
+    // Método para transformar un string a "Título" (cada palabra con mayúscula inicial)
+    private String capitalizeWords(String input) {
+        if (input == null || input.isEmpty()) return input;
+        String[] words = input.split(" ");
+        StringBuilder sb = new StringBuilder();
+        for (String word : words) {
+            if (word.equalsIgnoreCase("ocona")) {
+                sb.append("Ocoña");
+            } else {
+                sb.append(Character.toUpperCase(word.charAt(0)));
+                if (word.length() > 1) {
+                    sb.append(word.substring(1).toLowerCase());
+                }
+            }
+            sb.append(" ");
         }
+        return sb.toString().trim();
     }
 }
