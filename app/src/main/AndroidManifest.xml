@@ -4,6 +4,8 @@
 
     <!-- Permisos necesarios -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="com.google.android.providers.gsf.permission.READ_GSERVICES"/>
     <uses-permission android:name="android.permission.CAMERA"/>
 
     <!-- Declarar que la cámara es requerida (opcional si solo deseas dispositivos con cámara) -->
@@ -48,10 +50,7 @@
         <activity
             android:name=".OperariosActivity"
             android:exported="false" />
-        <activity
-            android:name=".LoginSupervisoresActivity"
-            android:exported="false"
-            tools:ignore="Instantiatable" />
+        <activity android:name=".LoginSupervisoresActivity" android:exported="true"/>
         <activity
             android:name=".HistoricosActivity"
             android:exported="false" />
@@ -61,6 +60,7 @@
         <activity
             android:name=".HistoricosSubActivity"
             android:exported="false" />
+        <activity android:name=".SupervisorHomeActivity" />
     </application>
 
 </manifest>

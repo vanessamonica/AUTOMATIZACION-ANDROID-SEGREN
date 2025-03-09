@@ -43,7 +43,8 @@ public class HistoricosActivity extends AppCompatActivity {
                             form.setId(document.getId());
                             formularios.add(form);
                         }
-                        adapter = new FormularioAdapter(formularios);
+                        // Instanciar adaptador con null como listener
+                        adapter = new FormularioAdapter(formularios, false, null);
                         recyclerView.setAdapter(adapter);
                     } else {
                         Toast.makeText(HistoricosActivity.this, "Error al cargar datos", Toast.LENGTH_SHORT).show();

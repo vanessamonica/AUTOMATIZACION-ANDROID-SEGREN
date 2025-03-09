@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Título "Personal Aprobado" -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Personal Aprobado:"
+            style="@style/TextAppearance.AppCompat.Headline"/>
+        <TextView
+            android:id="@+id/tvEstado"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:visibility="gone"
+            android:layout_marginStart="8dp"
+            android:textStyle="bold"/>
+        <!-- RecyclerView para mostrar el personal aprobado -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerAprobados"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"/>
+
+        <!-- TextView para mostrar el mensaje de aprobación (oculto inicialmente) -->
+        <TextView
+            android:id="@+id/tvMensajeAprobado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:visibility="gone"
+            android:layout_marginTop="8dp"
+            style="@style/TextAppearance.AppCompat.Headline"/>
+
+        <!-- Título "Firma del Supervisor" -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Firma del Supervisor:"
+            android:layout_marginTop="24dp"
+            style="@style/TextAppearance.AppCompat.Headline"/>
+
+        <!-- SignaturePad para la firma -->
+        <com.github.gcacace.signaturepad.views.SignaturePad
+            android:id="@+id/signatureView"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginTop="8dp"
+            android:background="@android:color/white"/>
+
+        <!-- Botón para borrar la firma -->
+        <Button
+            android:id="@+id/btnBorrarFirma"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Borrar Firma"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"/>
+
+        <!-- Contenedor para los botones Guardar y Descargar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="24dp">
+
+            <Button
+                android:id="@+id/btnGuardarReporte"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Guardar Reporte"
+                style="@style/Widget.AppCompat.Button.Colored"/>
+
+            <Button
+                android:id="@+id/btnDescargarReporte"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Descargar"
+                android:layout_marginStart="8dp"
+                style="@style/Widget.AppCompat.Button.Colored"/>
+        </LinearLayout>
+
+        <!-- Botón para navegar a CompletarFormularioFragment (oculto inicialmente) -->
+        <Button
+            android:id="@+id/btnIrCompletarFormulario"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Completar otro formulario"
+            android:visibility="gone"
+            android:layout_marginTop="16dp"/>
+    </LinearLayout>
+</ScrollView>

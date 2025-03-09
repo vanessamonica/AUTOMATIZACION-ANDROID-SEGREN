@@ -45,8 +45,13 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:33.9.0"))
     implementation("com.google.firebase:firebase-analytics")
     implementation ("com.github.gcacace:signature-pad:1.3.1")
-    implementation ("com.google.firebase:firebase-auth:22.3.0")
+    implementation ("com.google.firebase:firebase-auth")
     implementation ("androidx.recyclerview:recyclerview:1.3.2")
     implementation ("com.google.android.material:material:1.11.0")
     implementation ("androidx.exifinterface:exifinterface:1.3.6")
+    implementation ("androidx.cardview:cardview:1.0.0")
+    implementation ("com.google.firebase:firebase-storage")
+    implementation("com.google.firebase:firebase-appcheck-debug")
 }
+
+apply(plugin = "com.google.gms.google-services")

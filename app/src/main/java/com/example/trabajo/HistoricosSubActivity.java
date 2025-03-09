@@ -26,7 +26,6 @@ public class HistoricosSubActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_historicos_sub);
 
-        // Obtener el nombre de la subestación seleccionado
         subestacion = getIntent().getStringExtra("subestacion");
 
         recyclerView = findViewById(R.id.recyclerHistoricosSub);
@@ -43,12 +42,14 @@ public class HistoricosSubActivity extends AppCompatActivity {
                 .get()
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
+                        formularios.clear();
                         for (QueryDocumentSnapshot document : task.getResult()) {
                             Formulario form = document.toObject(Formulario.class);
-                            form.setId(document.getId()); // Opcional: guardar el ID del documento
+                            form.setId(document.getId());
                             formularios.add(form);
                         }
-                        adapter = new FormularioAdapter(formularios);
+                        // Usar null como listener
+                        adapter = new FormularioAdapter(formularios, false, null);
                         recyclerView.setAdapter(adapter);
                     } else {
                         Toast.makeText(HistoricosSubActivity.this, "Error al cargar datos", Toast.LENGTH_SHORT).show();

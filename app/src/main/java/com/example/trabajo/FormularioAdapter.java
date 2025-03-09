@@ -8,6 +8,7 @@ import android.util.Base64;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -16,11 +17,21 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
 public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.FormularioViewHolder> {
-
     private List<Formulario> formularios;
+    private boolean showCheckbox;
+    private OnFormularioSelectListener selectListener;
 
-    public FormularioAdapter(List<Formulario> formularios) {
+    // Interfaz para manejar la selección
+    public interface OnFormularioSelectListener {
+        void onFormularioSelected(String formId, boolean selected);
+        boolean isFormularioSelected(String formId);
+    }
+
+    // Constructor
+    public FormularioAdapter(List<Formulario> formularios, boolean showCheckbox, OnFormularioSelectListener selectListener) {
         this.formularios = formularios;
+        this.showCheckbox = showCheckbox;
+        this.selectListener = selectListener;
     }
 
     @Override
@@ -40,7 +51,7 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
         // Mostrar DNI
         holder.tvDni.setText("DNI: " + form.getDni());
 
-        // Formatear y mostrar la fecha
+        // Mostrar fecha formateada
         String fechaStr = DateFormat.format("EEEE, d 'de' MMMM 'de' yyyy", form.getFecha()).toString();
         holder.tvFecha.setText("Fecha: " + fechaStr);
 
@@ -48,7 +59,7 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
         holder.tvLugar.setText("Lugar: " + form.getLugar());
         holder.tvTension.setText("Tensión: " + form.getTension());
 
-        // Mostrar la lista de EPP (checkboxes) o un mensaje si no hay selección
+        // Mostrar la lista de EPP o mensaje si está vacío
         if (form.getCheckboxes() != null && !form.getCheckboxes().isEmpty()) {
             String checkStr = TextUtils.join(", ", form.getCheckboxes());
             holder.tvCheckboxes.setText("EPP: " + checkStr);
@@ -56,7 +67,7 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
             holder.tvCheckboxes.setText("EPP: No seleccionado");
         }
 
-        // Si existe firma, decodificar y mostrarla en el ImageView
+        // Mostrar firma decodificada, si existe
         if (form.getFirma() != null && !form.getFirma().isEmpty()) {
             byte[] decodedBytes = Base64.decode(form.getFirma(), Base64.DEFAULT);
             Bitmap bitmap = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length);
@@ -64,6 +75,19 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
             holder.ivFirma.setVisibility(View.VISIBLE);
         } else {
             holder.ivFirma.setVisibility(View.GONE);
+        }
+
+        // Configurar CheckBox si se usa selección
+        if (showCheckbox && selectListener != null) {
+            holder.checkBox.setVisibility(View.VISIBLE);
+            // Evitar que el listener se dispare al reutilizar la vista
+            holder.checkBox.setOnCheckedChangeListener(null);
+            holder.checkBox.setChecked(selectListener.isFormularioSelected(form.getId()));
+            holder.checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                selectListener.onFormularioSelected(form.getId(), isChecked);
+            });
+        } else {
+            holder.checkBox.setVisibility(View.GONE);
         }
     }
 
@@ -75,7 +99,8 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
     public static class FormularioViewHolder extends RecyclerView.ViewHolder {
         TextView tvNombre, tvDni, tvFecha, tvLugar, tvTension, tvCheckboxes;
         ImageView ivFirma;
-
+        CheckBox checkBox;
+        TextView tvEstado;
         public FormularioViewHolder(View itemView) {
             super(itemView);
             tvNombre = itemView.findViewById(R.id.tvNombre);
@@ -85,6 +110,8 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
             tvTension = itemView.findViewById(R.id.tvTension);
             tvCheckboxes = itemView.findViewById(R.id.tvCheckboxes);
             ivFirma = itemView.findViewById(R.id.ivFirma);
+            checkBox = itemView.findViewById(R.id.checkBox);
+            tvEstado = itemView.findViewById(R.id.tvEstado);
         }
     }
 }

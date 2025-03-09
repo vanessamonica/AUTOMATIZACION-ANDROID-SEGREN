@@ -222,9 +222,10 @@ public class PhotoSignatureFragment extends Fragment {
             return;
         }
 
-        // Convertir foto a Base64
+        // Comprimir y convertir la foto a Base64
         ByteArrayOutputStream photoStream = new ByteArrayOutputStream();
-        photoBitmap.compress(Bitmap.CompressFormat.JPEG, 70, photoStream);
+        // Ajusta la calidad (por ejemplo, 50 o 60) para reducir el tamaño del archivo
+        photoBitmap.compress(Bitmap.CompressFormat.JPEG, 60, photoStream);
         String photoBase64 = Base64.encodeToString(photoStream.toByteArray(), Base64.DEFAULT);
 
         // Convertir firma a Base64
@@ -242,10 +243,12 @@ public class PhotoSignatureFragment extends Fragment {
         formulario.put("lugar", lugar);
         formulario.put("tension", tension);
         formulario.put("fecha", fecha);
-        formulario.put("epp", eppSeleccionados);
+        formulario.put("checkboxes", eppSeleccionados);
+        // Guarda la imagen como Base64
         formulario.put("foto", photoBase64);
         formulario.put("firma", firmaBase64);
         formulario.put("deviceId", deviceId);
+        formulario.put("aprobado", false);
 
         db.collection("subestaciones")
                 .document(normalizeString(lugar).toUpperCase())

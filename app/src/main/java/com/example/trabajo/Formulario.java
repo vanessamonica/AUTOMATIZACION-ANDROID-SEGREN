@@ -1,5 +1,6 @@
 package com.example.trabajo;
 
+import com.google.firebase.firestore.DocumentReference;
 import java.util.Date;
 import java.util.List;
 
@@ -14,6 +15,10 @@ public class Formulario {
     private Date fecha;
     private String firma;
     private List<String> checkboxes; // Atributo para guardar los checkboxes seleccionados
+    private boolean aprobado;
+
+    // Nuevo campo para almacenar la referencia completa del documento
+    private DocumentReference ref;
 
     // Constructor vacío (requerido para Firebase)
     public Formulario() {
@@ -91,5 +96,22 @@ public class Formulario {
 
     public void setCheckboxes(List<String> checkboxes) {
         this.checkboxes = checkboxes;
+    }
+
+    public boolean isAprobado() {
+        return aprobado;
+    }
+
+    public void setAprobado(boolean aprobado) {
+        this.aprobado = aprobado;
+    }
+
+    // Getter y setter para la referencia del documento
+    public DocumentReference getRef() {
+        return ref;
+    }
+
+    public void setRef(DocumentReference ref) {
+        this.ref = ref;
     }
 }
