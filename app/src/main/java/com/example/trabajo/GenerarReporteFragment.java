@@ -31,16 +31,29 @@ import java.util.List;
 import java.util.Map;
 
 public class GenerarReporteFragment extends Fragment {
+
     private SignaturePad signatureView;
     private Button btnGuardar, btnDescargar, btnBorrarFirma, btnIrCompletarFormulario;
     private RecyclerView recyclerAprobados;
     private TextView tvMensajeAprobado; // Muestra "Personal Aprobado"
 
-    // Datos del supervisor (se deben pasar en el Bundle)
+    // Datos del supervisor recibidos en el Bundle
+    private String dniSupervisor;
     private String nombreSupervisor;
 
-    // Lista local para guardar los formularios aprobados (incluye su DocumentReference)
+    // Lista local para guardar los formularios aprobados (con sus DocumentReferences)
     private List<Formulario> aprobadosList = new ArrayList<>();
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // Recuperamos los datos del Bundle
+        if (getArguments() != null) {
+            dniSupervisor = getArguments().getString("dniSupervisor", "");
+            nombreSupervisor = getArguments().getString("nombreSupervisor", "Supervisor");
+        }
+        Log.d("GenerarReporte", "Supervisor DNI: " + dniSupervisor + ", Nombre: " + nombreSupervisor);
+    }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -54,15 +67,11 @@ public class GenerarReporteFragment extends Fragment {
         tvMensajeAprobado = view.findViewById(R.id.tvMensajeAprobado);
         btnIrCompletarFormulario = view.findViewById(R.id.btnIrCompletarFormulario);
 
-        // Ocultar inicialmente el mensaje y el botón extra
         tvMensajeAprobado.setVisibility(View.GONE);
         btnIrCompletarFormulario.setVisibility(View.GONE);
 
-        // Recuperar la lista de formularios aprobados y el nombre del supervisor desde el Bundle.
-        // **IMPORTANTE:** Los elementos de formIds deben ser _document paths_ completos.
+        // Recuperar la lista de formularios aprobados (se pasan en "formIds")
         List<String> formIds = getArguments().getStringArrayList("formIds");
-        nombreSupervisor = getArguments().getString("nombreSupervisor", "Supervisor");
-
         Log.d("GenerarReporte", "Recibidos formIds: " + formIds);
         cargarFormulariosAprobados(formIds);
 
@@ -70,7 +79,6 @@ public class GenerarReporteFragment extends Fragment {
         btnGuardar.setOnClickListener(v -> guardarReporte(formIds));
         btnDescargar.setOnClickListener(v -> descargarReporte());
         btnIrCompletarFormulario.setOnClickListener(v -> {
-            // Navegar a CompletarFormularioFragment (si es necesario)
             Fragment fragment = new CompletarFormularioFragment();
             getActivity().getSupportFragmentManager().beginTransaction()
                     .replace(R.id.fragment_container, fragment)
@@ -87,50 +95,27 @@ public class GenerarReporteFragment extends Fragment {
             return;
         }
         FirebaseFirestore db = FirebaseFirestore.getInstance();
-        // Se asume que si el primer elemento contiene "/" son _document paths_ completos.
-        boolean fullPaths = formIds.get(0).contains("/");
-        if (fullPaths) {
-            db.collectionGroup("formularios")
-                    .whereIn(FieldPath.documentId(), formIds)
-                    .get()
-                    .addOnSuccessListener(querySnapshot -> {
-                        aprobadosList.clear();
-                        List<Formulario> aprobados = new ArrayList<>();
-                        for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-                            Formulario form = doc.toObject(Formulario.class);
-                            form.setId(doc.getId());
+        db.collectionGroup("formularios")
+                .whereIn(FieldPath.documentId(), formIds)
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    aprobadosList.clear();
+                    List<Formulario> aprobados = new ArrayList<>();
+                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                        Formulario form = doc.toObject(Formulario.class);
+                        if (form != null) {
+                            form.setId(doc.getReference().getPath());
                             form.setRef(doc.getReference());
                             aprobados.add(form);
                         }
-                        aprobadosList.addAll(aprobados);
-                        configurarRecyclerView(aprobados);
-                    })
-                    .addOnFailureListener(e -> {
-                        Toast.makeText(getContext(), "Error al cargar personal aprobado", Toast.LENGTH_SHORT).show();
-                        Log.e("GenerarReporte", "Error en cargarFormulariosAprobados", e);
-                    });
-        } else {
-            // Si no son full paths, se asume que están en la colección raíz "formularios"
-            db.collection("formularios")
-                    .whereIn(FieldPath.documentId(), formIds)
-                    .get()
-                    .addOnSuccessListener(querySnapshot -> {
-                        aprobadosList.clear();
-                        List<Formulario> aprobados = new ArrayList<>();
-                        for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-                            Formulario form = doc.toObject(Formulario.class);
-                            form.setId(doc.getId());
-                            form.setRef(doc.getReference());
-                            aprobados.add(form);
-                        }
-                        aprobadosList.addAll(aprobados);
-                        configurarRecyclerView(aprobados);
-                    })
-                    .addOnFailureListener(e -> {
-                        Toast.makeText(getContext(), "Error al cargar personal aprobado", Toast.LENGTH_SHORT).show();
-                        Log.e("GenerarReporte", "Error en cargarFormulariosAprobados", e);
-                    });
-        }
+                    }
+                    aprobadosList.addAll(aprobados);
+                    configurarRecyclerView(aprobados);
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(getContext(), "Error al cargar personal aprobado", Toast.LENGTH_SHORT).show();
+                    Log.e("GenerarReporte", "Error en cargarFormulariosAprobados", e);
+                });
     }
 
     private void configurarRecyclerView(List<Formulario> aprobados) {
@@ -138,29 +123,41 @@ public class GenerarReporteFragment extends Fragment {
         recyclerAprobados.setAdapter(new FormularioAdapter(aprobados, false, null) {
             @Override
             public void onBindViewHolder(@NonNull FormularioViewHolder holder, int position) {
-                super.onBindViewHolder(holder, position);
-                // Mostrar el estado "APROBADO" en verde
+                Formulario form = aprobados.get(position);
+                // Mostrar solo el nombre completo
+                holder.tvNombre.setText(form.getNombres() + " " + form.getApellidos());
+                // Ocultar otros campos
+                holder.tvDni.setVisibility(View.GONE);
+                holder.tvFecha.setVisibility(View.GONE);
+                holder.tvLugar.setVisibility(View.GONE);
+                holder.tvTension.setVisibility(View.GONE);
+                holder.tvCheckboxes.setVisibility(View.GONE);
+                holder.tvFirma.setVisibility(View.GONE);
+                // Mostrar el estado (verde si aprobado, rojo si no)
                 holder.tvEstado.setVisibility(View.VISIBLE);
-                holder.tvEstado.setText("APROBADO");
-                holder.tvEstado.setTextColor(Color.GREEN);
+                if (form.isAprobado()) {
+                    holder.tvEstado.setText("APROBADO");
+                    holder.tvEstado.setTextColor(Color.GREEN);
+                } else {
+                    holder.tvEstado.setText("NO APROBADO");
+                    holder.tvEstado.setTextColor(Color.RED);
+                }
+                holder.checkBox.setVisibility(View.GONE);
             }
         });
     }
 
     private void guardarReporte(List<String> formIds) {
-        // Validar que exista firma
         Bitmap signature = signatureView.getSignatureBitmap();
         if (signature == null || signature.getWidth() == 0 || signature.getHeight() == 0) {
             Toast.makeText(getContext(), "La firma del supervisor es obligatoria", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // Convertir la firma a Base64
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         signature.compress(Bitmap.CompressFormat.PNG, 100, baos);
         String firmaBase64 = Base64.encodeToString(baos.toByteArray(), Base64.DEFAULT);
 
-        // Preparar los datos del reporte
         Map<String, Object> reporte = new HashMap<>();
         reporte.put("fecha", new Date());
         reporte.put("firma", firmaBase64);
@@ -176,8 +173,8 @@ public class GenerarReporteFragment extends Fragment {
                     btnIrCompletarFormulario.setVisibility(View.VISIBLE);
                     Toast.makeText(getContext(), "Reporte guardado", Toast.LENGTH_SHORT).show();
 
-                    // Crear registro en "aprobados_supervisor"
                     Map<String, Object> aprobacion = new HashMap<>();
+                    aprobacion.put("dni_supervisor", dniSupervisor);
                     aprobacion.put("nombre_supervisor", nombreSupervisor);
                     aprobacion.put("fecha_aprobacion", new Date());
                     aprobacion.put("estado", "FIRMADO");
@@ -192,12 +189,9 @@ public class GenerarReporteFragment extends Fragment {
                                 Toast.makeText(getContext(), "Error al registrar aprobación", Toast.LENGTH_SHORT).show();
                             });
 
-                    // Actualizar el campo "aprobado" de cada formulario a true
                     actualizarFormulariosAprobados();
                 })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(getContext(), "Error al guardar reporte", Toast.LENGTH_SHORT).show();
-                });
+                .addOnFailureListener(e -> Toast.makeText(getContext(), "Error al guardar reporte", Toast.LENGTH_SHORT).show());
     }
 
     private void actualizarFormulariosAprobados() {
@@ -206,13 +200,15 @@ public class GenerarReporteFragment extends Fragment {
         for (Formulario form : aprobadosList) {
             if (form.getRef() != null) {
                 batch.update(form.getRef(), "aprobado", true);
+                form.setAprobado(true); // Actualizamos localmente
             }
         }
-        batch.commit().addOnSuccessListener(aVoid -> {
-            Log.d("GenerarReporte", "Campo 'aprobado' actualizado a true en todos los formularios seleccionados");
-        }).addOnFailureListener(e -> {
-            Log.e("GenerarReporte", "Error al actualizar 'aprobado'", e);
-        });
+        batch.commit()
+                .addOnSuccessListener(aVoid -> {
+                    Log.d("GenerarReporte", "Campo 'aprobado' actualizado a true");
+                    recyclerAprobados.getAdapter().notifyDataSetChanged();
+                })
+                .addOnFailureListener(e -> Log.e("GenerarReporte", "Error al actualizar 'aprobado'", e));
     }
 
     private void descargarReporte() {

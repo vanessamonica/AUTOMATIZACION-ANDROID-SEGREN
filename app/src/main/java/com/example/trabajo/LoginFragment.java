@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.DocumentSnapshot;
 
 public class LoginFragment extends Fragment {
 
@@ -34,33 +35,32 @@ public class LoginFragment extends Fragment {
     }
 
     private void validarCredenciales() {
-        String supervisorId = etSupervisorId.getText().toString().trim();
+        // Aquí el supervisor ingresa su DNI (que es el ID del documento) y su contraseña.
+        String supervisorDni = etSupervisorId.getText().toString().trim();
         String password = etPassword.getText().toString().trim();
 
-        if (supervisorId.isEmpty() || password.isEmpty()) {
+        if (supervisorDni.isEmpty() || password.isEmpty()) {
             Toast.makeText(getActivity(), "Complete todos los campos", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        if (supervisorId.length() != 6 || !supervisorId.matches("\\d+")) {
-            Toast.makeText(getActivity(), "ID debe ser 6 dígitos numéricos", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        if (password.length() != 8 || !password.matches("\\d+")) {
+        if (supervisorDni.length() != 8 || !supervisorDni.matches("\\d+")) {
             Toast.makeText(getActivity(), "DNI debe ser 8 dígitos numéricos", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        db.collection("supervisores").document(supervisorId)
+        // Obtenemos directamente el documento cuyo ID es el DNI ingresado
+        db.collection("supervisores").document(supervisorDni)
                 .get()
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful() && task.getResult().exists()) {
-                        String dniRegistrado = task.getResult().getString("dni");
+                        DocumentSnapshot supervisorDoc = task.getResult();
+                        // Aquí, por ejemplo, asumimos que el password ingresado debe ser igual al DNI (o ajusta tu lógica)
+                        String dniRegistrado = supervisorDoc.getId();
                         if (password.equals(dniRegistrado)) {
-                            navegarAHomeSupervisor();
+                            navegarAHomeSupervisor(supervisorDoc);
                         } else {
-                            Toast.makeText(getActivity(), "DNI incorrecto", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getActivity(), "Contraseña incorrecta", Toast.LENGTH_SHORT).show();
                         }
                     } else {
                         Toast.makeText(getActivity(), "Supervisor no registrado", Toast.LENGTH_SHORT).show();
@@ -68,9 +68,17 @@ public class LoginFragment extends Fragment {
                 });
     }
 
-    private void navegarAHomeSupervisor() {
+    private void navegarAHomeSupervisor(DocumentSnapshot supervisorDoc) {
+        // Creamos el fragmento de home del supervisor (por ejemplo, SupervisorHomeFragment)
+        SupervisorHomeFragment fragment = new SupervisorHomeFragment();
+        // Preparamos un Bundle con los datos del supervisor
+        Bundle args = new Bundle();
+        args.putString("dniSupervisor", supervisorDoc.getId());
+        args.putString("nombreSupervisor", supervisorDoc.getString("nombre"));
+        fragment.setArguments(args);
+
         FragmentTransaction transaction = getParentFragmentManager().beginTransaction();
-        transaction.replace(R.id.fragment_container, new SupervisorHomeFragment());
+        transaction.replace(R.id.fragment_container, fragment);
         transaction.commit();
     }
 }

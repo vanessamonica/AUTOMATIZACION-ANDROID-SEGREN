@@ -45,6 +45,8 @@ public class ReporteCumplimientoFragment extends Fragment {
     private EditText etFecha;
     private RecyclerView recyclerView;
     private Calendar calendario;
+    private String dniSupervisor;
+    private String nombreSupervisor;
 
     // Listener único para la selección de formularios
     private FormularioAdapter.OnFormularioSelectListener selectListener =
@@ -55,7 +57,6 @@ public class ReporteCumplimientoFragment extends Fragment {
                         if (!selectedFormIds.contains(formId)) {
                             selectedFormIds.add(formId);
                         }
-                        // Buscar el formulario actual y guardarlo en el mapa
                         Formulario form = findFormularioById(formId);
                         if (form != null) {
                             formulariosSeleccionados.put(formId, form);
@@ -80,6 +81,18 @@ public class ReporteCumplimientoFragment extends Fragment {
             }
         }
         return null;
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // Recuperar datos del supervisor del Bundle
+        if (getArguments() != null) {
+            dniSupervisor = getArguments().getString("dniSupervisor");
+            nombreSupervisor = getArguments().getString("nombreSupervisor");
+        }
+        db = FirebaseFirestore.getInstance();
+        calendario = Calendar.getInstance();
     }
 
     @Override
@@ -129,7 +142,7 @@ public class ReporteCumplimientoFragment extends Fragment {
                     formularios.clear();
                     for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
                         Formulario form = doc.toObject(Formulario.class);
-                        form.setId(doc.getId());
+                        form.setId(doc.getReference().getPath());
                         form.setRef(doc.getReference());
                         formularios.add(form);
                     }
@@ -170,31 +183,62 @@ public class ReporteCumplimientoFragment extends Fragment {
     }
 
     private void actualizarTensiones(String idSubestacion) {
-        if (idSubestacion == null) {
-            spTension.setAdapter(null);
-            return;
-        }
-        db.collection("lugares").document(idSubestacion)
-                .get()
-                .addOnSuccessListener(documentSnapshot -> {
-                    if (!isAdded()) return;
-                    if (documentSnapshot.exists()) {
-                        List<String> tensiones = (List<String>) documentSnapshot.get("voltajes");
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        if (idSubestacion != null) {
+            // Se carga la tensión solo de la subestación seleccionada
+            db.collection("lugares").document(idSubestacion)
+                    .get()
+                    .addOnSuccessListener(documentSnapshot -> {
+                        if (!isAdded()) return;
+                        if (documentSnapshot.exists()) {
+                            List<String> tensiones = (List<String>) documentSnapshot.get("voltajes");
+                            List<String> opciones = new ArrayList<>();
+                            opciones.add("Todos");
+                            if (tensiones != null) {
+                                opciones.addAll(tensiones);
+                            }
+                            ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                                    requireContext(),
+                                    android.R.layout.simple_dropdown_item_1line,
+                                    opciones
+                            );
+                            spTension.setAdapter(adapter);
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                        Toast.makeText(requireContext(), "Error cargando tensiones", Toast.LENGTH_SHORT).show();
+                    });
+        } else {
+            // No se seleccionó subestación, se consultan todos los documentos de "lugares" para juntar todas las tensiones
+            db.collection("lugares")
+                    .get()
+                    .addOnSuccessListener(querySnapshot -> {
+                        if (!isAdded()) return;
+                        // Usamos un Set para evitar duplicados
+                        java.util.Set<String> tensionesSet = new java.util.HashSet<>();
+                        for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                            List<String> tensiones = (List<String>) doc.get("voltajes");
+                            if (tensiones != null) {
+                                tensionesSet.addAll(tensiones);
+                            }
+                        }
                         List<String> opciones = new ArrayList<>();
                         opciones.add("Todos");
-                        opciones.addAll(tensiones);
+                        opciones.addAll(tensionesSet);
                         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                                 requireContext(),
                                 android.R.layout.simple_dropdown_item_1line,
                                 opciones
                         );
                         spTension.setAdapter(adapter);
-                    }
-                })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(getContext(), "Error cargando tensiones", Toast.LENGTH_SHORT).show();
-                });
+                    })
+                    .addOnFailureListener(e -> {
+                        Toast.makeText(requireContext(), "Error cargando tensiones", Toast.LENGTH_SHORT).show();
+                    });
+        }
     }
+
+
 
     private String capitalizeWords(String input) {
         if (input == null || input.isEmpty()) return input;
@@ -209,8 +253,9 @@ public class ReporteCumplimientoFragment extends Fragment {
         String tension = spTension.getText().toString().trim();
         String fecha = etFecha.getText().toString().trim();
 
-        subestacion = ("Todos".equalsIgnoreCase(subestacion)) ? null : subestacion;
-        tension = ("Todos".equalsIgnoreCase(tension)) ? null : tension;
+        // Convertir "Todos" o cadena vacía a null para que no se aplique ese filtro
+        subestacion = ("Todos".equalsIgnoreCase(subestacion) || subestacion.isEmpty()) ? null : subestacion;
+        tension = ("Todos".equalsIgnoreCase(tension) || tension.isEmpty()) ? null : tension;
         fecha = (fecha.isEmpty()) ? null : fecha;
 
         cargarFormularios(subestacion, tension, fecha);
@@ -220,13 +265,13 @@ public class ReporteCumplimientoFragment extends Fragment {
         Query query = db.collectionGroup("formularios")
                 .whereEqualTo("aprobado", false);
 
-        if (subestacion != null && !subestacion.isEmpty()) {
+        if (subestacion != null) {
             query = query.whereEqualTo("lugar", lugaresMapping.get(subestacion));
         }
-        if (tension != null && !tension.isEmpty()) {
+        if (tension != null) {
             query = query.whereEqualTo("tension", tension);
         }
-        if (fecha != null && !fecha.isEmpty()) {
+        if (fecha != null) {
             try {
                 SimpleDateFormat sdf = new SimpleDateFormat("EEEE, d 'de' MMMM 'de' yyyy", new Locale("es", "ES"));
                 Date fechaFiltro = sdf.parse(fecha);
@@ -245,38 +290,18 @@ public class ReporteCumplimientoFragment extends Fragment {
                 return;
             }
         }
-
         query.get().addOnSuccessListener(querySnapshot -> {
             if (!isAdded()) return;
 
             List<Formulario> nuevosFormularios = new ArrayList<>();
             for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
                 Formulario form = doc.toObject(Formulario.class);
-                form.setId(doc.getId());
+                form.setId(doc.getReference().getPath());
                 form.setRef(doc.getReference());
                 nuevosFormularios.add(form);
             }
-
-            // Fusionar con los formularios ya seleccionados para mantenerlos en la lista
-            for (String selectedId : selectedFormIds) {
-                boolean found = false;
-                for (Formulario form : nuevosFormularios) {
-                    if (form.getId().equals(selectedId)) {
-                        found = true;
-                        break;
-                    }
-                }
-                if (!found) {
-                    Formulario formularioSeleccionado = obtenerFormularioSeleccionado(selectedId);
-                    if (formularioSeleccionado != null) {
-                        nuevosFormularios.add(formularioSeleccionado);
-                    }
-                }
-            }
-
             formularios.clear();
             formularios.addAll(nuevosFormularios);
-
             if (formularios.isEmpty() && isAdded()) {
                 Toast.makeText(requireContext(), "No hay formularios pendientes", Toast.LENGTH_SHORT).show();
             }
@@ -287,6 +312,7 @@ public class ReporteCumplimientoFragment extends Fragment {
             }
         });
     }
+
 
     // Método para obtener el formulario seleccionado (desde el mapa)
     private Formulario obtenerFormularioSeleccionado(String id) {
@@ -312,13 +338,16 @@ public class ReporteCumplimientoFragment extends Fragment {
             Toast.makeText(getContext(), "Seleccione al menos un formulario", Toast.LENGTH_SHORT).show();
             return;
         }
-        Fragment fragment = new GenerarReporteFragment();
+        GenerarReporteFragment fragment = new GenerarReporteFragment();
         Bundle args = new Bundle();
         args.putStringArrayList("formIds", new ArrayList<>(selectedFormIds));
+        args.putString("dniSupervisor", dniSupervisor);
+        args.putString("nombreSupervisor", nombreSupervisor);
         fragment.setArguments(args);
         getActivity().getSupportFragmentManager().beginTransaction()
                 .replace(R.id.fragment_container, fragment)
                 .addToBackStack(null)
                 .commit();
     }
+
 }
