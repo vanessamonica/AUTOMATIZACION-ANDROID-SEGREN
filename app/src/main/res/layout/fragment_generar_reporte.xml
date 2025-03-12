@@ -63,6 +63,7 @@
             android:layout_height="wrap_content"
             android:text="Borrar Firma"
             android:layout_gravity="end"
+            style="@style/Widget.AppCompat.Button.Colored"
             android:layout_marginTop="8dp"/>
 
         <!-- Contenedor para los botones Guardar y Descargar -->
