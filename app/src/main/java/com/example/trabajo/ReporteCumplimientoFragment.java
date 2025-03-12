@@ -90,6 +90,7 @@ public class ReporteCumplimientoFragment extends Fragment {
         if (getArguments() != null) {
             dniSupervisor = getArguments().getString("dniSupervisor");
             nombreSupervisor = getArguments().getString("nombreSupervisor");
+            Log.d("ReporteCumplimiento", "DNI: " + dniSupervisor + ", Nombre: " + nombreSupervisor);
         }
         db = FirebaseFirestore.getInstance();
         calendario = Calendar.getInstance();

@@ -47,12 +47,13 @@ public class GenerarReporteFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Recuperamos los datos del Bundle
         if (getArguments() != null) {
-            dniSupervisor = getArguments().getString("dniSupervisor", "");
-            nombreSupervisor = getArguments().getString("nombreSupervisor", "Supervisor");
+            dniSupervisor = getArguments().getString("dniSupervisor");
+            nombreSupervisor = getArguments().getString("nombreSupervisor");
+            // Logs para verificar valores
+            Log.d("GenerarReporte", "DNI recibido: " + dniSupervisor);
+            Log.d("GenerarReporte", "Nombre recibido: " + nombreSupervisor);
         }
-        Log.d("GenerarReporte", "Supervisor DNI: " + dniSupervisor + ", Nombre: " + nombreSupervisor);
     }
 
     @Override
@@ -149,20 +150,26 @@ public class GenerarReporteFragment extends Fragment {
 
     private void guardarReporte(List<String> formIds) {
         Bitmap signature = signatureView.getSignatureBitmap();
-        if (signature == null || signature.getWidth() == 0 || signature.getHeight() == 0) {
-            Toast.makeText(getContext(), "La firma del supervisor es obligatoria", Toast.LENGTH_SHORT).show();
+        if (signature == null) {
+            Toast.makeText(getContext(), "La firma es obligatoria", Toast.LENGTH_SHORT).show();
             return;
         }
 
+        // Convertir firma a Base64
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         signature.compress(Bitmap.CompressFormat.PNG, 100, baos);
         String firmaBase64 = Base64.encodeToString(baos.toByteArray(), Base64.DEFAULT);
 
+        // Crear objeto reporte con TODOS los campos
         Map<String, Object> reporte = new HashMap<>();
+        reporte.put("dni_supervisor", dniSupervisor); // <-- Añadido
+        reporte.put("nombre_supervisor", nombreSupervisor); // <-- Añadido
         reporte.put("fecha", new Date());
         reporte.put("firma", firmaBase64);
         reporte.put("formularios", formIds);
+        reporte.put("estado", "FIRMADO"); // <-- Asegurar este campo
 
+        // Guardar en colección 'reportes'
         FirebaseFirestore.getInstance().collection("reportes")
                 .add(reporte)
                 .addOnSuccessListener(documentReference -> {
@@ -173,6 +180,7 @@ public class GenerarReporteFragment extends Fragment {
                     btnIrCompletarFormulario.setVisibility(View.VISIBLE);
                     Toast.makeText(getContext(), "Reporte guardado", Toast.LENGTH_SHORT).show();
 
+                    // Opcional: Guardar en 'aprobados_supervisor'
                     Map<String, Object> aprobacion = new HashMap<>();
                     aprobacion.put("dni_supervisor", dniSupervisor);
                     aprobacion.put("nombre_supervisor", nombreSupervisor);
@@ -191,7 +199,10 @@ public class GenerarReporteFragment extends Fragment {
 
                     actualizarFormulariosAprobados();
                 })
-                .addOnFailureListener(e -> Toast.makeText(getContext(), "Error al guardar reporte", Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e -> {
+                    Toast.makeText(getContext(), "Error al guardar reporte: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Log.e("Firestore", "Error", e);
+                });
     }
 
     private void actualizarFormulariosAprobados() {

@@ -60,7 +60,9 @@
         <activity
             android:name=".HistoricosSubActivity"
             android:exported="false" />
-        <activity android:name=".SupervisorHomeActivity" />
+        <activity
+            android:name=".SupervisorHomeActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
