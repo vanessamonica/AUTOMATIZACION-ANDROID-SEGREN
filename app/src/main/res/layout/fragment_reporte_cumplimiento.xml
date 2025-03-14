@@ -1,77 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:background="#f0f0f0">
 
-    <!-- Filtros -->
+    <!-- CardView contenedor principal -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/cardRecycler"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_margin="16dp"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="8dp"
+        app:layout_constraintBottom_toTopOf="@+id/bottomButtons"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerFormularios"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="8dp"/>
+
+    </androidx.cardview.widget.CardView>
+
+    <!-- Contenedor inferior fijo para botones -->
     <LinearLayout
+        android:id="@+id/bottomButtons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="@drawable/bg_filters"
-        android:padding="16dp">
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
-            <AutoCompleteTextView
-                android:id="@+id/spSubestacion"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Subestación"/>
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
-            <AutoCompleteTextView
-                android:id="@+id/spTension"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Nivel de tensión"/>
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp">
-            <EditText
-                android:id="@+id/etFechaFiltro"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Fecha"
-                android:inputType="none"/>
-        </com.google.android.material.textfield.TextInputLayout>
+        android:orientation="horizontal"
+        android:padding="16dp"
+        android:background="@android:color/white"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
         <Button
-            android:id="@+id/btnFiltrar"
-            android:layout_width="match_parent"
+            android:id="@+id/btnGenerarReporte"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Filtrar"
-            android:layout_marginTop="16dp"
-            style="@style/Widget.AppCompat.Button.Colored"/>
+            android:layout_weight="1"
+            android:text="Generar Reporte"
+            style="@style/Widget.AppCompat.Button.Colored"
+            android:backgroundTint="@color/primary_color"/>
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fabFiltro"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:src="@drawable/ic_filter_list"
+            app:backgroundTint="@color/primary_color"/>
+
     </LinearLayout>
 
-    <!-- RecyclerView: Ocupa el resto de la pantalla -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerFormularios"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="16dp"/>
-
-    <Button
-        android:id="@+id/btnGenerarReporte"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Generar Reporte"
-        android:layout_marginTop="16dp"
-        android:textColor="@android:color/white"
-        android:background="@drawable/button_background"/>
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

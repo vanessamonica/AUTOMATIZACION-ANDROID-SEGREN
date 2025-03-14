@@ -12,4 +12,8 @@
     <color name="divider">#BDBDBD</color>
     <color name="error_color">#D32F2F</color>
     <color name="accent_color">#008577</color>
+    <color name="primaryDark">#1976D2</color>
+    <color name="secondaryColor">#FF6D00</color>
+    <color name="secondaryText">#757575</color>
+    <color name="gray_light">#EAEBEC</color>
 </resources>

@@ -1,5 +1,6 @@
 package com.example.trabajo;
 
+import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.util.Log;
@@ -14,20 +15,22 @@ import android.widget.Toast;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import com.google.firebase.firestore.DocumentReference;
+
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
-import com.google.firebase.firestore.WriteBatch;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class ReporteCumplimientoFragment extends Fragment {
@@ -36,19 +39,19 @@ public class ReporteCumplimientoFragment extends Fragment {
     private FormularioAdapter adapter;
     private List<Formulario> formularios = new ArrayList<>();
     private List<String> selectedFormIds = new ArrayList<>();
-    // Mapa para guardar los formularios seleccionados (id -> formulario)
     private Map<String, Formulario> formulariosSeleccionados = new HashMap<>();
     private Map<String, String> lugaresMapping = new HashMap<>();
 
     // Views
-    private AutoCompleteTextView spSubestacion, spTension;
-    private EditText etFecha;
     private RecyclerView recyclerView;
     private Calendar calendario;
     private String dniSupervisor;
     private String nombreSupervisor;
+    private AutoCompleteTextView spSubestacionDialog;
+    private AutoCompleteTextView spTensionDialog;
+    private EditText etFechaDialog;
+    private AlertDialog filtroDialog;
 
-    // Listener único para la selección de formularios
     private FormularioAdapter.OnFormularioSelectListener selectListener =
             new FormularioAdapter.OnFormularioSelectListener() {
                 @Override
@@ -73,7 +76,6 @@ public class ReporteCumplimientoFragment extends Fragment {
                 }
             };
 
-    // Método auxiliar para buscar un formulario en la lista actual
     private Formulario findFormularioById(String id) {
         for (Formulario form : formularios) {
             if (form.getId().equals(id)) {
@@ -86,7 +88,6 @@ public class ReporteCumplimientoFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Recuperar datos del supervisor del Bundle
         if (getArguments() != null) {
             dniSupervisor = getArguments().getString("dniSupervisor");
             nombreSupervisor = getArguments().getString("nombreSupervisor");
@@ -99,39 +100,155 @@ public class ReporteCumplimientoFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_reporte_cumplimiento, container, false);
-        db = FirebaseFirestore.getInstance();
-        calendario = Calendar.getInstance();
 
-        // Inicializar vistas
-        spSubestacion = view.findViewById(R.id.spSubestacion);
-        spSubestacion.setOnItemClickListener((parent, v, position, id) -> {
-            String nombreSubestacion = parent.getItemAtPosition(position).toString();
-            String idSubestacion = nombreSubestacion.equalsIgnoreCase("Todos")
-                    ? null
-                    : lugaresMapping.get(nombreSubestacion);
-            actualizarTensiones(idSubestacion);
-        });
-        spTension = view.findViewById(R.id.spTension);
-        etFecha = view.findViewById(R.id.etFechaFiltro);
+        FloatingActionButton fabFiltro = view.findViewById(R.id.fabFiltro);
+        fabFiltro.setOnClickListener(v -> mostrarDialogoFiltros());
 
-        Button btnFiltrar = view.findViewById(R.id.btnFiltrar);
         recyclerView = view.findViewById(R.id.recyclerFormularios);
         Button btnGenerarReporte = view.findViewById(R.id.btnGenerarReporte);
 
-        // Crear adaptador en modo selección y asignar el listener
         adapter = new FormularioAdapter(formularios, true, selectListener);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerView.setAdapter(adapter);
-        cargarSubestaciones();
 
-        // Configurar listeners para filtros y fecha
-        etFecha.setOnClickListener(v -> mostrarDatePicker());
-        btnFiltrar.setOnClickListener(v -> aplicarFiltros());
         btnGenerarReporte.setOnClickListener(v -> generarReporte());
-
-        // Carga inicial: mostrar TODOS los formularios pendientes
         cargarTodos();
+
         return view;
+    }
+
+    private void mostrarDialogoFiltros() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+        View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_filtro, null);
+
+        spSubestacionDialog = dialogView.findViewById(R.id.spSubestacionDialog);
+        spTensionDialog = dialogView.findViewById(R.id.spTensionDialog);
+        etFechaDialog = dialogView.findViewById(R.id.etFechaFiltroDialog);
+        Button btnAplicar = dialogView.findViewById(R.id.btnAplicarFiltro);
+
+        spSubestacionDialog.setOnItemClickListener((parent, v, position, id) -> {
+            String nombreSubestacion = parent.getItemAtPosition(position).toString();
+            String idSubestacion = nombreSubestacion.equalsIgnoreCase("Todos") ? null : lugaresMapping.get(nombreSubestacion);
+            actualizarTensionesDialog(idSubestacion);
+        });
+
+        etFechaDialog.setOnClickListener(v -> mostrarDatePickerDialog());
+        btnAplicar.setOnClickListener(v -> aplicarFiltrosDesdeDialogo());
+
+        cargarSubestacionesDialog();
+
+        builder.setView(dialogView);
+        filtroDialog = builder.create();
+        filtroDialog.show();
+    }
+
+    private void cargarSubestacionesDialog() {
+        db.collection("lugares").get().addOnSuccessListener(querySnapshot -> {
+            List<String> subestaciones = new ArrayList<>();
+            subestaciones.add("Todos");
+            for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                String nombre = capitalizeWords(doc.getId());
+                subestaciones.add(nombre);
+                lugaresMapping.put(nombre, doc.getId());
+            }
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                    requireContext(),
+                    android.R.layout.simple_dropdown_item_1line,
+                    subestaciones
+            );
+            spSubestacionDialog.setAdapter(adapter);
+            cargarTodasTensiones();
+        });
+    }
+
+    private void actualizarTensionesDialog(String idSubestacion) {
+        if (idSubestacion != null) {
+            db.collection("lugares").document(idSubestacion)
+                    .get()
+                    .addOnSuccessListener(documentSnapshot -> {
+                        if (documentSnapshot.exists()) {
+                            List<String> tensiones = (List<String>) documentSnapshot.get("voltajes");
+                            List<String> opciones = new ArrayList<>();
+                            opciones.add("Todos");
+                            if (tensiones != null) opciones.addAll(tensiones);
+
+                            ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                                    requireContext(),
+                                    android.R.layout.simple_dropdown_item_1line,
+                                    opciones
+                            );
+                            spTensionDialog.setAdapter(adapter);
+                        }
+                    });
+        } else {
+            db.collection("lugares")
+                    .get()
+                    .addOnSuccessListener(querySnapshot -> {
+                        java.util.Set<String> tensionesSet = new java.util.HashSet<>();
+                        for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                            List<String> tensiones = (List<String>) doc.get("voltajes");
+                            if (tensiones != null) tensionesSet.addAll(tensiones);
+                        }
+                        List<String> opciones = new ArrayList<>();
+                        opciones.add("Todos");
+                        opciones.addAll(tensionesSet);
+                        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                                requireContext(),
+                                android.R.layout.simple_dropdown_item_1line,
+                                opciones
+                        );
+                        spTensionDialog.setAdapter(adapter);
+                    });
+        }
+    }
+    private void cargarTodasTensiones() {
+        db.collection("lugares")
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    Set<String> tensionesSet = new HashSet<>();
+                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                        List<String> tensiones = (List<String>) doc.get("voltajes");
+                        if (tensiones != null) tensionesSet.addAll(tensiones);
+                    }
+                    List<String> opciones = new ArrayList<>(tensionesSet);
+                    opciones.add(0, "Todos");
+
+                    ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                            requireContext(),
+                            android.R.layout.simple_dropdown_item_1line,
+                            opciones
+                    );
+                    spTensionDialog.setAdapter(adapter);
+                });
+    }
+    private void mostrarDatePickerDialog() {
+        DatePickerDialog dialog = new DatePickerDialog(requireActivity(),
+                (view, year, month, dayOfMonth) -> {
+                    calendario.set(year, month, dayOfMonth);
+                    SimpleDateFormat sdf = new SimpleDateFormat("EEEE, d 'de' MMMM 'de' yyyy", new Locale("es", "ES"));
+                    etFechaDialog.setText(sdf.format(calendario.getTime()));
+                },
+                calendario.get(Calendar.YEAR),
+                calendario.get(Calendar.MONTH),
+                calendario.get(Calendar.DAY_OF_MONTH));
+        dialog.show();
+    }
+
+    private void aplicarFiltrosDesdeDialogo() {
+        String subestacion = spSubestacionDialog.getText().toString().trim();
+        String tension = spTensionDialog.getText().toString().trim();
+        String fecha = etFechaDialog.getText().toString().trim();
+
+        subestacion = ("Todos".equalsIgnoreCase(subestacion) || subestacion.isEmpty()) ? null : subestacion;
+        tension = ("Todos".equalsIgnoreCase(tension) || tension.isEmpty()) ? null : tension;
+        fecha = (fecha.isEmpty()) ? null : fecha;
+
+        cargarFormularios(subestacion, tension, fecha);
+
+        if (filtroDialog != null && filtroDialog.isShowing()) {
+            filtroDialog.dismiss();
+        }
+        Toast.makeText(requireContext(), "Filtrando...", Toast.LENGTH_SHORT).show();
     }
 
     private void cargarTodos() {
@@ -156,110 +273,11 @@ public class ReporteCumplimientoFragment extends Fragment {
                 });
     }
 
-    private void cargarSubestaciones() {
-        db.collection("lugares")
-                .get()
-                .addOnSuccessListener(querySnapshot -> {
-                    if (!isAdded()) return;
-
-                    List<String> subestaciones = new ArrayList<>();
-                    subestaciones.add("Todos");
-                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-                        String nombre = capitalizeWords(doc.getId());
-                        subestaciones.add(nombre);
-                        lugaresMapping.put(nombre, doc.getId());
-                    }
-                    ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                            requireContext(),
-                            android.R.layout.simple_dropdown_item_1line,
-                            subestaciones
-                    );
-                    spSubestacion.setAdapter(adapter);
-                })
-                .addOnFailureListener(e -> {
-                    if (isAdded()) {
-                        Toast.makeText(requireContext(), "Error cargando subestaciones", Toast.LENGTH_SHORT).show();
-                    }
-                });
-    }
-
-    private void actualizarTensiones(String idSubestacion) {
-        FirebaseFirestore db = FirebaseFirestore.getInstance();
-        if (idSubestacion != null) {
-            // Se carga la tensión solo de la subestación seleccionada
-            db.collection("lugares").document(idSubestacion)
-                    .get()
-                    .addOnSuccessListener(documentSnapshot -> {
-                        if (!isAdded()) return;
-                        if (documentSnapshot.exists()) {
-                            List<String> tensiones = (List<String>) documentSnapshot.get("voltajes");
-                            List<String> opciones = new ArrayList<>();
-                            opciones.add("Todos");
-                            if (tensiones != null) {
-                                opciones.addAll(tensiones);
-                            }
-                            ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                                    requireContext(),
-                                    android.R.layout.simple_dropdown_item_1line,
-                                    opciones
-                            );
-                            spTension.setAdapter(adapter);
-                        }
-                    })
-                    .addOnFailureListener(e -> {
-                        Toast.makeText(requireContext(), "Error cargando tensiones", Toast.LENGTH_SHORT).show();
-                    });
-        } else {
-            // No se seleccionó subestación, se consultan todos los documentos de "lugares" para juntar todas las tensiones
-            db.collection("lugares")
-                    .get()
-                    .addOnSuccessListener(querySnapshot -> {
-                        if (!isAdded()) return;
-                        // Usamos un Set para evitar duplicados
-                        java.util.Set<String> tensionesSet = new java.util.HashSet<>();
-                        for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-                            List<String> tensiones = (List<String>) doc.get("voltajes");
-                            if (tensiones != null) {
-                                tensionesSet.addAll(tensiones);
-                            }
-                        }
-                        List<String> opciones = new ArrayList<>();
-                        opciones.add("Todos");
-                        opciones.addAll(tensionesSet);
-                        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                                requireContext(),
-                                android.R.layout.simple_dropdown_item_1line,
-                                opciones
-                        );
-                        spTension.setAdapter(adapter);
-                    })
-                    .addOnFailureListener(e -> {
-                        Toast.makeText(requireContext(), "Error cargando tensiones", Toast.LENGTH_SHORT).show();
-                    });
-        }
-    }
-
-
-
     private String capitalizeWords(String input) {
         if (input == null || input.isEmpty()) return input;
         return Arrays.stream(input.split("_"))
                 .map(word -> word.substring(0, 1).toUpperCase() + word.substring(1).toLowerCase())
                 .collect(Collectors.joining(" "));
-    }
-
-    // Método para aplicar filtros manualmente
-    private void aplicarFiltros() {
-        String subestacion = spSubestacion.getText().toString().trim();
-        String tension = spTension.getText().toString().trim();
-        String fecha = etFecha.getText().toString().trim();
-
-        // Convertir "Todos" o cadena vacía a null para que no se aplique ese filtro
-        subestacion = ("Todos".equalsIgnoreCase(subestacion) || subestacion.isEmpty()) ? null : subestacion;
-        tension = ("Todos".equalsIgnoreCase(tension) || tension.isEmpty()) ? null : tension;
-        fecha = (fecha.isEmpty()) ? null : fecha;
-
-        cargarFormularios(subestacion, tension, fecha);
     }
 
     private void cargarFormularios(String subestacion, String tension, String fecha) {
@@ -294,44 +312,24 @@ public class ReporteCumplimientoFragment extends Fragment {
         query.get().addOnSuccessListener(querySnapshot -> {
             if (!isAdded()) return;
 
-            List<Formulario> nuevosFormularios = new ArrayList<>();
+            formularios.clear();
             for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
                 Formulario form = doc.toObject(Formulario.class);
                 form.setId(doc.getReference().getPath());
                 form.setRef(doc.getReference());
-                nuevosFormularios.add(form);
+                formularios.add(form);
             }
-            formularios.clear();
-            formularios.addAll(nuevosFormularios);
+
+            adapter.notifyDataSetChanged();
+
             if (formularios.isEmpty() && isAdded()) {
                 Toast.makeText(requireContext(), "No hay formularios pendientes", Toast.LENGTH_SHORT).show();
             }
-            adapter.notifyDataSetChanged();
         }).addOnFailureListener(e -> {
             if (isAdded()) {
                 Toast.makeText(requireContext(), "Error al cargar formularios", Toast.LENGTH_SHORT).show();
             }
         });
-    }
-
-
-    // Método para obtener el formulario seleccionado (desde el mapa)
-    private Formulario obtenerFormularioSeleccionado(String id) {
-        return formulariosSeleccionados.get(id);
-    }
-
-    private void mostrarDatePicker() {
-        DatePickerDialog dialog = new DatePickerDialog(requireActivity(),
-                (view, year, month, dayOfMonth) -> {
-                    calendario.set(year, month, dayOfMonth);
-                    SimpleDateFormat sdf = new SimpleDateFormat("EEEE, d 'de' MMMM 'de' yyyy", new Locale("es", "ES"));
-                    etFecha.setText(sdf.format(calendario.getTime()));
-                },
-                calendario.get(Calendar.YEAR),
-                calendario.get(Calendar.MONTH),
-                calendario.get(Calendar.DAY_OF_MONTH));
-        dialog.setTitle("Seleccione la fecha");
-        dialog.show();
     }
 
     private void generarReporte() {
@@ -350,5 +348,4 @@ public class ReporteCumplimientoFragment extends Fragment {
                 .addToBackStack(null)
                 .commit();
     }
-
 }
