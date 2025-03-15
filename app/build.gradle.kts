@@ -52,6 +52,9 @@ dependencies {
     implementation ("androidx.cardview:cardview:1.0.0")
     implementation ("com.google.firebase:firebase-storage")
     implementation("com.google.firebase:firebase-appcheck-debug")
+    implementation ("com.itextpdf:itext7-core:8.0.2")
+    implementation ("com.itextpdf:kernel:8.0.2")
+    implementation ("com.itextpdf:layout:8.0.2")
 }
 
 apply(plugin = "com.google.gms.google-services")

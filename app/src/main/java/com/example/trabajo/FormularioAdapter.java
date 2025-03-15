@@ -106,6 +106,8 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
         ImageView ivFirma;
         CheckBox checkBox;
 
+
+
         public FormularioViewHolder(@NonNull View itemView) {
             super(itemView);
             tvNombre = itemView.findViewById(R.id.tvNombre);

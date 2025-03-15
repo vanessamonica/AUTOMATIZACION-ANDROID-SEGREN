@@ -3,6 +3,7 @@ package com.example.trabajo;
 import com.google.firebase.firestore.DocumentReference;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 public class Formulario {
     private String id;
@@ -14,6 +15,7 @@ public class Formulario {
     private Date fecha;
     private String firma;
     private List<String> checkboxes; // Lista de EPP seleccionados
+    private Map<String, Boolean> epps;
     private boolean aprobado;
     private DocumentReference ref;
     // Si Firestore guarda "deviceId" y "foto" y deseas usarlos, agrégalos:
@@ -29,6 +31,8 @@ public class Formulario {
     public String getDni() { return dni; }
     public void setDni(String dni) { this.dni = dni; }
     public String getNombres() { return nombres; }
+    public Map<String, Boolean> getEpps() { return epps; }
+    public void setEpps(Map<String, Boolean> epps) { this.epps = epps; }
     public void setNombres(String nombres) { this.nombres = nombres; }
     public String getApellidos() { return apellidos; }
     public void setApellidos(String apellidos) { this.apellidos = apellidos; }
