@@ -31,7 +31,7 @@ public class CompletarFormularioActivity extends AppCompatActivity {
         args.putString("dniSupervisor", dniSupervisor);
         args.putString("nombreSupervisor", nombreSupervisor);
 
-        CompletarFormularioFragment fragment = new CompletarFormularioFragment();
+        ReporteCumplimientoFragment fragment = new ReporteCumplimientoFragment();
         fragment.setArguments(args);
 
         // Agrega el fragmento al contenedor de esta actividad

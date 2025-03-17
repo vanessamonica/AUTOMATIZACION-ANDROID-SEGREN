@@ -104,11 +104,10 @@ public class GenerarReporteFragment extends Fragment {
         btnGuardar.setOnClickListener(v -> guardarReporte(formIds));
         btnDescargar.setOnClickListener(v -> descargarReporte());
         btnIrCompletarFormulario.setOnClickListener(v -> {
-            Fragment fragment = new CompletarFormularioFragment();
-            getActivity().getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.fragment_container, fragment)
-                    .addToBackStack(null)
-                    .commit();
+            Intent intent = new Intent(getActivity(), SupervisorHomeActivity.class);
+            intent.putExtra("dniSupervisor", dniSupervisor);
+            intent.putExtra("nombreSupervisor", nombreSupervisor);
+            startActivity(intent);
         });
 
         return view;
