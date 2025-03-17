@@ -14,7 +14,7 @@
         android:id="@+id/tvTitleLogin"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Inicio de sesión - Supervisores"
+        android:text="Inicio de sesión"
         android:textSize="20sp"
         android:textStyle="bold"
         android:textColor="@android:color/black"
@@ -25,7 +25,7 @@
         android:id="@+id/inputLayoutSupervisorId"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="DNI (8 dígitos)"
+        android:hint="Usuario"
         android:layout_marginBottom="16dp">
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etSupervisorId"
