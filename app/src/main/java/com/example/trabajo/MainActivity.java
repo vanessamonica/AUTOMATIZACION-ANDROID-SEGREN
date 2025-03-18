@@ -1,21 +1,33 @@
 package com.example.trabajo;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.Spinner;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.appcheck.FirebaseAppCheck;
 import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreSettings;
 
 public class MainActivity extends AppCompatActivity {
+
+    // Declarar variables miembro
+    private Spinner spinnerRol;
+    private FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,43 +37,121 @@ public class MainActivity extends AppCompatActivity {
         // Inicializar Firebase
         FirebaseApp.initializeApp(this);
 
-        // Configurar App Check (para desarrollo)
+        // Configurar App Check
         FirebaseAppCheck firebaseAppCheck = FirebaseAppCheck.getInstance();
-        firebaseAppCheck.installAppCheckProviderFactory(
-                DebugAppCheckProviderFactory.getInstance());
+        firebaseAppCheck.installAppCheckProviderFactory(DebugAppCheckProviderFactory.getInstance());
 
-        // Iniciar autenticación anónima
-        FirebaseAuth.getInstance().signInAnonymously()
-                .addOnCompleteListener(task -> {
-                    if (task.isSuccessful()) {
-                        Log.d("Auth", "Autenticación anónima exitosa");
-                    } else {
-                        Log.e("Auth", "Error en autenticación anónima", task.getException());
-                    }
-                });
-//
-//        // Configurar Google Sign-In correctamente
-//        GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-//                .requestIdToken(getString(R.string.default_web_client_id))
-//                .requestEmail()
-//                .build();
-
-        // Configuración de Firestore
+        // Configurar Firestore
+        db = FirebaseFirestore.getInstance();
         FirebaseFirestoreSettings settings = new FirebaseFirestoreSettings.Builder()
                 .setPersistenceEnabled(true)
                 .build();
-        FirebaseFirestore db = FirebaseFirestore.getInstance();
         db.setFirestoreSettings(settings);
 
-        Button btnSupervisores = findViewById(R.id.btn_supervisores);
-        Button btnOperarios = findViewById(R.id.btn_operarios);
+        // Inicializar componentes
+        spinnerRol = findViewById(R.id.spinnerRol);
+        Button btnNorma = findViewById(R.id.btn_norma_completa);
 
-        btnSupervisores.setOnClickListener(v -> {
-            startActivity(new Intent(MainActivity.this, LoginSupervisoresActivity.class));
+        // Configurar spinner
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+                this,
+                R.array.roles_array,
+                R.layout.spinner_item // Layout para item seleccionado
+        );
+
+        adapter.setDropDownViewResource(R.layout.spinner_dropdown_item); // Layout para dropdown
+        spinnerRol.setAdapter(adapter);
+
+        spinnerRol.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String selectedRole = parent.getItemAtPosition(position).toString();
+
+                if (selectedRole.equals("Supervisores")) {
+                    mostrarDialogoLogin();
+                } else if (selectedRole.equals("Operarios")) {
+                    startActivity(new Intent(MainActivity.this, OperariosActivity.class));
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
         });
 
-        btnOperarios.setOnClickListener(v -> {
-            startActivity(new Intent(MainActivity.this, OperariosActivity.class));
+        btnNorma.setOnClickListener(v -> {
+            // Lógica para norma completa
         });
+
+        // Autenticación anónima
+        FirebaseAuth.getInstance().signInAnonymously()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        Log.d("Auth", "Autenticación exitosa");
+                    } else {
+                        Log.e("Auth", "Error de autenticación", task.getException());
+                    }
+                });
+    }
+
+    private void mostrarDialogoLogin() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_login_supervisor, null);
+
+        TextInputEditText etDni = dialogView.findViewById(R.id.etSupervisorId);
+        TextInputEditText etPassword = dialogView.findViewById(R.id.etPassword);
+        Button btnLogin = dialogView.findViewById(R.id.btnLogin);
+
+        AlertDialog dialog = builder.setView(dialogView).create();
+        dialog.show();
+
+        btnLogin.setOnClickListener(v -> {
+            String dni = etDni.getText().toString().trim();
+            String password = etPassword.getText().toString().trim();
+
+            if (validarCampos(dni, password)) {
+                autenticarSupervisor(dni, password, dialog);
+            }
+        });
+    }
+
+    private boolean validarCampos(String dni, String password) {
+        if (dni.isEmpty() || password.isEmpty()) {
+            Toast.makeText(this, "Complete todos los campos", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        if (!dni.matches("\\d{8}")) { // Exactamente 8 dígitos
+            Toast.makeText(this, "DNI inválido", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        if (!password.matches("\\d{6}")) { // Exactamente 6 dígitos
+            Toast.makeText(this, "Contraseña inválida", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        return true;
+    }
+
+    private void autenticarSupervisor(String dni, String password, AlertDialog dialog) {
+        db.collection("supervisores").document(dni)
+                .get()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful() && task.getResult().exists()) {
+                        DocumentSnapshot document = task.getResult();
+                        // Obtener el valor como Object y convertirlo a String
+                        Object codigoAccesoObj = document.get("codigo_acceso");
+                        String codigoAcceso = codigoAccesoObj != null ? codigoAccesoObj.toString() : null;
+
+                        if (codigoAcceso != null && codigoAcceso.equals(password)) {
+                            Intent intent = new Intent(MainActivity.this, SupervisorHomeActivity.class);
+                            intent.putExtra("dniSupervisor", dni);
+                            intent.putExtra("nombreSupervisor", document.getString("nombre"));
+                            startActivity(intent);
+                            dialog.dismiss();
+                        } else {
+                            Toast.makeText(this, "Credenciales incorrectas", Toast.LENGTH_SHORT).show();
+                        }
+                    } else {
+                        Toast.makeText(this, "Supervisor no registrado", Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 }
