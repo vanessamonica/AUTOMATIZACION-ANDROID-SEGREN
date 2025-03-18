@@ -47,8 +47,10 @@ public class SupervisorHomeActivity extends AppCompatActivity {
         });
 
         btnRevisarHistoricos.setOnClickListener(v -> {
-            //StartActivity(new Intent(SupervisorHomeActivity.this, RevisarHistoricosActivity.class));
-            Toast.makeText(this, "Revisar Históricos (a implementar)", Toast.LENGTH_SHORT).show();
+            Intent i = new Intent(SupervisorHomeActivity.this, HistorialActivity.class);
+            i.putExtra("dniSupervisor", dniSupervisor);
+            i.putExtra("nombreSupervisor", nombreSupervisor);
+            startActivity(i);
         });
     }
 }
