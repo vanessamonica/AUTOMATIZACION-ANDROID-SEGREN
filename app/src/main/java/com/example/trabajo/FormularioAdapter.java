@@ -2,6 +2,7 @@ package com.example.trabajo;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.os.AsyncTask;
 import android.text.TextUtils;
 import android.text.format.DateFormat;
 import android.util.Base64;
@@ -13,6 +14,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
@@ -21,16 +23,32 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
     private List<Formulario> formularios;
     private boolean showCheckbox;
     private OnFormularioSelectListener selectListener;
+    private boolean esModoAprobados;
+
+    public void setEsModoAprobados(boolean esAprobados) {
+        this.esModoAprobados = esAprobados;
+        notifyDataSetChanged(); // Forzar actualización de vistas
+    }
+
+    public void setMostrarCheckboxes(boolean mostrar) {
+        this.showCheckbox = mostrar;
+        notifyDataSetChanged();
+    }
 
     public interface OnFormularioSelectListener {
         void onFormularioSelected(String formId, boolean selected);
         boolean isFormularioSelected(String formId);
     }
 
-    public FormularioAdapter(List<Formulario> formularios, boolean showCheckbox, OnFormularioSelectListener selectListener) {
+    public FormularioAdapter(List<Formulario> formularios,
+                             boolean showCheckbox,
+                             OnFormularioSelectListener selectListener,
+                             boolean esModoAprobados) {
         this.formularios = formularios;
         this.showCheckbox = showCheckbox;
         this.selectListener = selectListener;
+        this.esModoAprobados = esModoAprobados;
+
     }
 
     @NonNull
@@ -44,44 +62,95 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
     public void onBindViewHolder(@NonNull FormularioViewHolder holder, int position) {
         Formulario form = formularios.get(position);
 
-        // Se muestran todos los datos si se usa en modo de selección;
-        // en modo de aprobación, se puede sobrescribir onBindViewHolder en el fragmento para mostrar solo el nombre y el estado.
+        holder.ivFirma.setVisibility(View.GONE); // Siempre ocultar imagen de firma
         holder.tvNombre.setText(form.getNombres() + " " + form.getApellidos());
         holder.tvDni.setText("DNI: " + form.getDni());
+
+        // Configuración de fecha
         if (form.getFecha() != null) {
             String fechaStr = DateFormat.format("EEEE, d 'de' MMMM 'de' yyyy", form.getFecha()).toString();
             holder.tvFecha.setText("Fecha: " + fechaStr);
         } else {
             holder.tvFecha.setText("Fecha: -");
         }
+
         holder.tvLugar.setText("Lugar: " + form.getLugar());
         holder.tvTension.setText("Tensión: " + form.getTension());
+
+        // Configuración EPP
         if (form.getCheckboxes() != null && !form.getCheckboxes().isEmpty()) {
             holder.tvCheckboxes.setText("EPP: " + TextUtils.join(", ", form.getCheckboxes()));
         } else {
             holder.tvCheckboxes.setText("EPP: No seleccionado");
         }
-        if (form.getFirma() != null && !form.getFirma().isEmpty()) {
-            holder.tvFirma.setText("Firma: Sí");
+
+        // Configuración firma (solo texto)
+        holder.tvFirma.setText("Firma: " + (form.getFirma() != null && !form.getFirma().isEmpty() ? "Sí" : "No"));
+
+        if (esModoAprobados) {
+            // MODO APROBADOS
+            holder.checkBox.setVisibility(View.GONE);
+            holder.tvEstado.setVisibility(View.VISIBLE);
+            if (form.isAprobado()) {
+                holder.tvEstado.setText("APROBADO");
+                holder.tvEstado.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.verde_aprobado));
+            } else {
+                holder.tvEstado.setText("NO APROBADO");
+                holder.tvEstado.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.rojo_rechazado));
+            }
+            // Mostrar todos los datos excepto checkbox e imagen
+            holder.tvDni.setVisibility(View.VISIBLE);
+            holder.tvFecha.setVisibility(View.VISIBLE);
+            holder.tvLugar.setVisibility(View.VISIBLE);
+            holder.tvTension.setVisibility(View.VISIBLE);
+            holder.tvCheckboxes.setVisibility(View.VISIBLE);
+            holder.tvFirma.setVisibility(View.VISIBLE);
+
         } else {
-            holder.tvFirma.setText("Firma: No");
+            // MODO PENDIENTES
+            holder.checkBox.setVisibility(showCheckbox ? View.VISIBLE : View.GONE);
+            holder.tvEstado.setVisibility(View.GONE);
+
+            // Mostrar todos los datos
+            holder.tvDni.setVisibility(View.VISIBLE);
+            holder.tvFecha.setVisibility(View.VISIBLE);
+            holder.tvLugar.setVisibility(View.VISIBLE);
+            holder.tvTension.setVisibility(View.VISIBLE);
+            holder.tvCheckboxes.setVisibility(View.VISIBLE);
+            holder.tvFirma.setVisibility(View.VISIBLE);
         }
 
-        // Si no se usa checkbox, se muestra el estado.
-        if (!showCheckbox) {
-            // Si el formulario ya está aprobado, mostrar "APROBADO" en verde; de lo contrario, "NO APROBADO" en rojo.
-            if (form.isAprobado()) {
-                holder.tvEstado.setVisibility(View.VISIBLE);
-                holder.tvEstado.setText("APROBADO");
-                holder.tvEstado.setTextColor(android.graphics.Color.GREEN);
-            } else {
-                holder.tvEstado.setVisibility(View.VISIBLE);
-                holder.tvEstado.setText("NO APROBADO");
-                holder.tvEstado.setTextColor(android.graphics.Color.RED);
-            }
+        // Manejo de checkboxes solo para pendientes
+        if (!esModoAprobados && selectListener != null) {
+            holder.checkBox.setChecked(selectListener.isFormularioSelected(form.getId()));
+            holder.checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                selectListener.onFormularioSelected(form.getId(), isChecked);
+            });
         } else {
-            holder.tvEstado.setVisibility(View.GONE);
+            holder.checkBox.setOnCheckedChangeListener(null);
         }
+
+        // Ocultar EPP y firma en aprobados si es necesario
+        if (esModoAprobados) {
+            holder.tvCheckboxes.setVisibility(View.GONE);
+            holder.tvFirma.setVisibility(View.GONE);
+            holder.ivFirma.setVisibility(View.GONE);
+        }
+//        // Si no se usa checkbox, se muestra el estado.
+//        if (!showCheckbox) {
+//            // Si el formulario ya está aprobado, mostrar "APROBADO" en verde; de lo contrario, "NO APROBADO" en rojo.
+//            if (form.isAprobado()) {
+//                holder.tvEstado.setVisibility(View.VISIBLE);
+//                holder.tvEstado.setText("APROBADO");
+//                holder.tvEstado.setTextColor(android.graphics.Color.GREEN);
+//            } else {
+//                holder.tvEstado.setVisibility(View.VISIBLE);
+//                holder.tvEstado.setText("NO APROBADO");
+//                holder.tvEstado.setTextColor(android.graphics.Color.RED);
+//            }
+//        } else {
+//            holder.tvEstado.setVisibility(View.GONE);
+//        }
 
         // Configurar CheckBox si se usa selección.
         if (showCheckbox && selectListener != null) {
@@ -89,12 +158,40 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
             holder.checkBox.setOnCheckedChangeListener(null);
             holder.checkBox.setChecked(selectListener.isFormularioSelected(form.getId()));
             holder.checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                selectListener.onFormularioSelected(form.getId(), isChecked);
+                if (form.getId() != null) { // Validación adicional
+                    selectListener.onFormularioSelected(form.getId(), isChecked);
+                }
             });
         } else {
             holder.checkBox.setVisibility(View.GONE);
         }
+
+        if (form.getFirma() != null && !form.getFirma().isEmpty()) {
+            new LoadImageTask(holder.ivFirma).execute(form.getFirma());
+        }
     }
+
+
+    // Clase interna para carga de imágenes en segundo plano
+    private static class LoadImageTask extends AsyncTask<String, Void, Bitmap> {
+        private final ImageView imageView;
+
+        LoadImageTask(ImageView imageView) {
+            this.imageView = imageView;
+        }
+
+        @Override
+        protected Bitmap doInBackground(String... strings) {
+            byte[] decodedBytes = Base64.decode(strings[0], Base64.DEFAULT);
+            return BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length);
+        }
+
+        @Override
+        protected void onPostExecute(Bitmap bitmap) {
+            imageView.setImageBitmap(bitmap);
+        }
+    }
+
 
     @Override
     public int getItemCount() {
@@ -105,8 +202,6 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
         TextView tvNombre, tvDni, tvFecha, tvLugar, tvTension, tvCheckboxes, tvFirma, tvEstado;
         ImageView ivFirma;
         CheckBox checkBox;
-
-
 
         public FormularioViewHolder(@NonNull View itemView) {
             super(itemView);

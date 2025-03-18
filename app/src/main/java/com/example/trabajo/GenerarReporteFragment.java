@@ -172,7 +172,9 @@ public class GenerarReporteFragment extends Fragment {
 
     private void configurarRecyclerView(List<Formulario> aprobados) {
         recyclerAprobados.setLayoutManager(new LinearLayoutManager(getContext()));
-        recyclerAprobados.setAdapter(new FormularioAdapter(aprobados, false, null) {
+
+        // Corrección: Quitar el paréntesis de cierre incorrecto
+        recyclerAprobados.setAdapter(new FormularioAdapter(aprobados, false, null, true) {
             @Override
             public void onBindViewHolder(@NonNull FormularioViewHolder holder, int position) {
                 Formulario form = aprobados.get(position);

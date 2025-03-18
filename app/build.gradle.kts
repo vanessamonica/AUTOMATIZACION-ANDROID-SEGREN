@@ -55,6 +55,8 @@ dependencies {
     implementation ("com.itextpdf:itext7-core:8.0.2")
     implementation ("com.itextpdf:kernel:8.0.2")
     implementation ("com.itextpdf:layout:8.0.2")
+    implementation ("com.google.firebase:firebase-firestore:24.10.2")
+    implementation ("com.google.android.gms:play-services-auth:20.7.0")
 }
 
 apply(plugin = "com.google.gms.google-services")

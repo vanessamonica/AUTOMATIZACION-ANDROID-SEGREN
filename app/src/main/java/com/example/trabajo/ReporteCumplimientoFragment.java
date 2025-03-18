@@ -12,14 +12,20 @@ import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldPath;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QuerySnapshot;
+
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -51,11 +57,21 @@ public class ReporteCumplimientoFragment extends Fragment {
     private AutoCompleteTextView spTensionDialog;
     private EditText etFechaDialog;
     private AlertDialog filtroDialog;
+    private Button btnAprobados, btnPendientes;
+    private FloatingActionButton fabFiltro;
+    private Button btnGenerarReporte;
 
-    private FormularioAdapter.OnFormularioSelectListener selectListener =
+    private boolean mostrarCheckboxes = true;
+    private int tabActivo = R.id.btnPendientes;
+    private DocumentSnapshot lastVisible;
+    private boolean isLoading = false;
+    private boolean esModoAprobados = false;
+
+    private final FormularioAdapter.OnFormularioSelectListener selectListener =
             new FormularioAdapter.OnFormularioSelectListener() {
                 @Override
                 public void onFormularioSelected(String formId, boolean selected) {
+                    if (formId == null) return;
                     if (selected) {
                         if (!selectedFormIds.contains(formId)) {
                             selectedFormIds.add(formId);
@@ -68,17 +84,29 @@ public class ReporteCumplimientoFragment extends Fragment {
                         selectedFormIds.remove(formId);
                         formulariosSeleccionados.remove(formId);
                     }
+                    actualizarVisibilidadBotonReporte();
                 }
 
                 @Override
                 public boolean isFormularioSelected(String formId) {
-                    return selectedFormIds.contains(formId);
+                    return formId != null && selectedFormIds.contains(formId);
                 }
             };
 
+    private void actualizarVisibilidadBotonReporte() {
+        if (btnGenerarReporte != null) {
+            btnGenerarReporte.setVisibility(
+                    !selectedFormIds.isEmpty() && !esModoAprobados
+                            ? View.VISIBLE
+                            : View.GONE
+            );
+        }
+    }
     private Formulario findFormularioById(String id) {
+        if (id == null) return null; // Añadir validación de null
+
         for (Formulario form : formularios) {
-            if (form.getId().equals(id)) {
+            if (form != null && form.getId() != null && form.getId().equals(id)) {
                 return form;
             }
         }
@@ -101,20 +129,191 @@ public class ReporteCumplimientoFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_reporte_cumplimiento, container, false);
 
-        FloatingActionButton fabFiltro = view.findViewById(R.id.fabFiltro);
-        fabFiltro.setOnClickListener(v -> mostrarDialogoFiltros());
+        inicializarVistas(view);
+        configurarRecyclerView();
+        configurarListeners();
+        cargarDatosIniciales();
 
+        return view;
+    }
+
+    private void inicializarVistas(View view) {
         recyclerView = view.findViewById(R.id.recyclerFormularios);
-        Button btnGenerarReporte = view.findViewById(R.id.btnGenerarReporte);
+        fabFiltro = view.findViewById(R.id.fabFiltro);
+        btnGenerarReporte = view.findViewById(R.id.btnGenerarReporte);
+        btnPendientes = view.findViewById(R.id.btnPendientes);
+        btnAprobados = view.findViewById(R.id.btnAprobados);
+    }
 
-        adapter = new FormularioAdapter(formularios, true, selectListener);
+    private void configurarRecyclerView() {
+        // Inicialmente en pendientes: se muestran datos completos (checkbox activado)
+        adapter = new FormularioAdapter(formularios, true, selectListener, false);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerView.setAdapter(adapter);
 
-        btnGenerarReporte.setOnClickListener(v -> generarReporte());
-        cargarTodos();
+        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener(){
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                LinearLayoutManager layoutManager = (LinearLayoutManager) recyclerView.getLayoutManager();
+                if (layoutManager == null) return;
+                int visibleItemCount = layoutManager.getChildCount();
+                int totalItemCount = layoutManager.getItemCount();
+                int firstVisibleItemPosition = layoutManager.findFirstVisibleItemPosition();
+            }
+        });
+    }
 
-        return view;
+    private void configurarListeners() {
+        fabFiltro.setOnClickListener(v -> mostrarDialogoFiltros());
+        btnGenerarReporte.setOnClickListener(v -> generarReporte());
+        btnPendientes.setOnClickListener(v -> {
+            esModoAprobados = false;
+            resaltarBotonActivo(btnPendientes);
+            mostrarPendientes();
+        });
+        btnAprobados.setOnClickListener(v -> {
+            esModoAprobados = true;
+            resaltarBotonActivo(btnAprobados);
+            mostrarAprobados();
+        });
+    }
+
+    private void cargarDatosIniciales() {
+        // Inicialmente se muestran pendientes (datos completos)
+        esModoAprobados = false;
+        resaltarBotonActivo(btnPendientes);
+        cargarFormulariosPendientes();
+    }
+
+    private void mostrarAprobados() {
+        esModoAprobados = true;
+        tabActivo = R.id.btnAprobados;
+        mostrarCheckboxes = false;
+        btnGenerarReporte.setVisibility(View.GONE);
+        fabFiltro.setVisibility(View.GONE);
+
+        // Mantener el mismo adaptador y actualizar configuración
+        adapter.setEsModoAprobados(true);
+        adapter.setMostrarCheckboxes(false);
+        lastVisible = null;
+        formularios.clear();
+        adapter.notifyDataSetChanged();
+
+        cargarFormulariosAprobados();
+        resaltarBotonActivo(btnAprobados);
+    }
+
+    private void mostrarPendientes() {
+        esModoAprobados = false;
+        tabActivo = R.id.btnPendientes;
+        mostrarCheckboxes = true;
+        btnGenerarReporte.setVisibility(View.VISIBLE);
+        fabFiltro.setVisibility(View.VISIBLE);
+
+        // Mantener el mismo adaptador
+        adapter.setEsModoAprobados(false);
+        adapter.setMostrarCheckboxes(true);
+        lastVisible = null;
+        formularios.clear();
+        adapter.notifyDataSetChanged();
+
+        cargarFormulariosPendientes();
+        resaltarBotonActivo(btnPendientes);
+        actualizarVisibilidadBotonReporte();
+    }
+
+    private void resaltarBotonActivo(Button botonActivo) {
+        int colorActivo = ContextCompat.getColor(requireContext(), R.color.primary_color);
+        int colorInactivo = ContextCompat.getColor(requireContext(), android.R.color.darker_gray);
+        btnPendientes.setTextColor(botonActivo == btnPendientes ? colorActivo : colorInactivo);
+        btnAprobados.setTextColor(botonActivo == btnAprobados ? colorActivo : colorInactivo);
+    }
+    private void actualizarAdapter() {
+        // En pendientes: mostrar checkboxes y datos completos
+        adapter.setMostrarCheckboxes(true);
+        adapter.setEsModoAprobados(false);
+        adapter.notifyDataSetChanged();
+    }
+    private void cargarFormulariosAprobados() {
+        lastVisible = null;
+        formularios.clear();
+        adapter.notifyDataSetChanged();
+
+        db.collectionGroup("formularios")
+                .whereEqualTo("aprobado", true)
+                .orderBy("fecha", Query.Direction.DESCENDING)
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    if (!isAdded()) return;
+                    procesarResultados(querySnapshot, "No hay formularios aprobados");
+                }).addOnFailureListener(e -> {
+                    if (isAdded()) {
+                        Toast.makeText(getContext(), "Error al cargar aprobados", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void cargarFormulariosPendientes() {
+        lastVisible = null;
+        isLoading = false;
+        formularios.clear();
+        adapter.notifyDataSetChanged();
+
+        Query query = db.collectionGroup("formularios")
+                .whereEqualTo("aprobado", false)
+                .orderBy("fecha", Query.Direction.DESCENDING);
+
+        query.get().addOnSuccessListener(querySnapshot -> {
+            if (!isAdded()) return;
+            procesarResultados(querySnapshot, "No hay formularios pendientes");
+        }).addOnFailureListener(e -> {
+            if (isAdded()) {
+                Toast.makeText(getContext(), "Error al cargar pendientes: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void cargarMasFormularios() {
+        if (isLoading || lastVisible == null) return;
+        isLoading = true;
+
+        // Usar la misma referencia de Firestore para ambos modos
+        Query nextQuery = db.collectionGroup("formularios")
+                .whereEqualTo("aprobado", esModoAprobados) // Simplificado
+                .orderBy("fecha", Query.Direction.DESCENDING)
+                .startAfter(lastVisible);
+        nextQuery.get().addOnSuccessListener(querySnapshot -> {
+            isLoading = false;
+            if (!isAdded()) return;
+            if (!querySnapshot.isEmpty()) {
+                lastVisible = querySnapshot.getDocuments().get(querySnapshot.size() - 1);
+                formularios.addAll(querySnapshot.toObjects(Formulario.class));
+                adapter.notifyDataSetChanged();
+            }
+        }).addOnFailureListener(e -> {
+            isLoading = false;
+            if (isAdded()) {
+                Toast.makeText(getContext(), "Error al cargar más datos", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void procesarResultados(QuerySnapshot querySnapshot, String mensajeVacio) {
+        formularios.clear();
+        for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+            Formulario form = doc.toObject(Formulario.class);
+            if (form != null) {
+                form.setId(doc.getReference().getPath());
+                form.setRef(doc.getReference());
+                formularios.add(form);
+            }
+        }
+        adapter.notifyDataSetChanged(); // Notificar al adaptador aquí
+
+        if (formularios.isEmpty() && isAdded()) {
+            Toast.makeText(getContext(), mensajeVacio, Toast.LENGTH_SHORT).show();
+        }
+        actualizarVisibilidadBotonReporte();
     }
 
     private void mostrarDialogoFiltros() {
@@ -252,23 +451,22 @@ public class ReporteCumplimientoFragment extends Fragment {
     }
 
     private void cargarTodos() {
+        // Resetear estado de paginación
+        lastVisible = null;
+        formularios.clear();
+        adapter.notifyDataSetChanged();
+
         db.collectionGroup("formularios")
                 .whereEqualTo("aprobado", false)
+                .orderBy("fecha", Query.Direction.DESCENDING)
                 .get()
                 .addOnSuccessListener(querySnapshot -> {
                     if (!isAdded()) return;
-                    formularios.clear();
-                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-                        Formulario form = doc.toObject(Formulario.class);
-                        form.setId(doc.getReference().getPath());
-                        form.setRef(doc.getReference());
-                        formularios.add(form);
-                    }
-                    adapter.notifyDataSetChanged();
+                    procesarResultados(querySnapshot, "No hay formularios pendientes");
                 })
                 .addOnFailureListener(e -> {
                     if (isAdded()) {
-                        Toast.makeText(requireContext(), "Error al cargar formularios", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(requireContext(), "Error al cargar: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
     }
@@ -283,7 +481,6 @@ public class ReporteCumplimientoFragment extends Fragment {
     private void cargarFormularios(String subestacion, String tension, String fecha) {
         Query query = db.collectionGroup("formularios")
                 .whereEqualTo("aprobado", false);
-
         if (subestacion != null) {
             query = query.whereEqualTo("lugar", lugaresMapping.get(subestacion));
         }
@@ -311,7 +508,6 @@ public class ReporteCumplimientoFragment extends Fragment {
         }
         query.get().addOnSuccessListener(querySnapshot -> {
             if (!isAdded()) return;
-
             formularios.clear();
             for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
                 Formulario form = doc.toObject(Formulario.class);
@@ -319,19 +515,23 @@ public class ReporteCumplimientoFragment extends Fragment {
                 form.setRef(doc.getReference());
                 formularios.add(form);
             }
-
             adapter.notifyDataSetChanged();
-
             if (formularios.isEmpty() && isAdded()) {
-                Toast.makeText(requireContext(), "No hay formularios pendientes", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "No hay formularios pendientes", Toast.LENGTH_SHORT).show();
             }
         }).addOnFailureListener(e -> {
             if (isAdded()) {
-                Toast.makeText(requireContext(), "Error al cargar formularios", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "Error al cargar formularios", Toast.LENGTH_SHORT).show();
             }
         });
     }
-
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (filtroDialog != null && filtroDialog.isShowing()) {
+            filtroDialog.dismiss();
+        }
+    }
     private void generarReporte() {
         if (selectedFormIds.isEmpty()) {
             Toast.makeText(getContext(), "Seleccione al menos un formulario", Toast.LENGTH_SHORT).show();
