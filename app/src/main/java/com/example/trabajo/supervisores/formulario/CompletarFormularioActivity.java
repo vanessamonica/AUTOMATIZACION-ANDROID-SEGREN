@@ -5,6 +5,8 @@ import android.util.Log;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.FragmentTransaction;
 
+import com.example.trabajo.supervisores.ReporteCumplimientoFragment;
+
 public class CompletarFormularioActivity extends AppCompatActivity {
     private String dniSupervisor;
     private String nombreSupervisor;
@@ -14,7 +16,6 @@ public class CompletarFormularioActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_completar_formulario);
 
-        // Recupera los extras enviados desde la actividad de origen
         if (getIntent().hasExtra("dniSupervisor") && getIntent().hasExtra("nombreSupervisor")) {
             dniSupervisor = getIntent().getStringExtra("dniSupervisor");
             nombreSupervisor = getIntent().getStringExtra("nombreSupervisor");
@@ -22,11 +23,10 @@ public class CompletarFormularioActivity extends AppCompatActivity {
             Log.d("CompletarFormulario", "DNI: " + dniSupervisor + ", Nombre: " + nombreSupervisor);
         } else {
             Log.e("CompletarFormulario", "No se recibieron datos del supervisor");
-            finish(); // Cierra la actividad si no tiene la información necesaria
+            finish();
             return;
         }
 
-        // Pasa los datos al fragmento
         Bundle args = new Bundle();
         args.putString("dniSupervisor", dniSupervisor);
         args.putString("nombreSupervisor", nombreSupervisor);
@@ -34,7 +34,6 @@ public class CompletarFormularioActivity extends AppCompatActivity {
         ReporteCumplimientoFragment fragment = new ReporteCumplimientoFragment();
         fragment.setArguments(args);
 
-        // Agrega el fragmento al contenedor de esta actividad
         FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
         transaction.replace(R.id.fragment_container, fragment);
         transaction.commit();

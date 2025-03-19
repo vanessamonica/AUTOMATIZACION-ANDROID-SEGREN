@@ -1,4 +1,4 @@
-package com.example.trabajo;
+package com.example.trabajo.supervisores.formulario;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -16,6 +16,9 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.trabajo.Formulario;
+import com.example.trabajo.R;
 
 import java.util.List;
 

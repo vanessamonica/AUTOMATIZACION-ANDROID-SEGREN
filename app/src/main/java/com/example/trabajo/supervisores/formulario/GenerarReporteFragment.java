@@ -1,11 +1,8 @@
-package com.example.trabajo;
+package com.example.trabajo.supervisores;
 
 import android.content.Intent;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Color;
-import android.net.Uri;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.util.Base64;
 import android.util.Log;
@@ -17,33 +14,20 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.trabajo.CompletarFormularioActivity;
+import com.example.trabajo.Formulario;
+import com.example.trabajo.R;
 import com.github.gcacace.signaturepad.views.SignaturePad;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldPath;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.WriteBatch;
-import com.itextpdf.io.image.ImageData;
-import com.itextpdf.io.image.ImageDataFactory;
-import com.itextpdf.kernel.geom.PageSize;
-import com.itextpdf.kernel.pdf.PdfDocument;
-import com.itextpdf.kernel.pdf.PdfWriter;
-import com.itextpdf.layout.Document;
-import com.itextpdf.layout.element.Cell;
-import com.itextpdf.layout.element.Image;
-import com.itextpdf.layout.element.Paragraph;
-import com.itextpdf.layout.element.Table;
-import com.itextpdf.layout.properties.HorizontalAlignment;
-import com.itextpdf.layout.properties.TextAlignment;
-import com.itextpdf.layout.properties.UnitValue;
 
 import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -104,7 +88,7 @@ public class GenerarReporteFragment extends Fragment {
         btnGuardar.setOnClickListener(v -> guardarReporte(formIds));
         btnDescargar.setOnClickListener(v -> descargarReporte());
         btnIrCompletarFormulario.setOnClickListener(v -> {
-            Intent intent = new Intent(getActivity(), SupervisorHomeActivity.class);
+            Intent intent = new Intent(getActivity(), CompletarFormularioActivity.class);
             intent.putExtra("dniSupervisor", dniSupervisor);
             intent.putExtra("nombreSupervisor", nombreSupervisor);
             startActivity(intent);
@@ -173,7 +157,6 @@ public class GenerarReporteFragment extends Fragment {
     private void configurarRecyclerView(List<Formulario> aprobados) {
         recyclerAprobados.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        // Corrección: Quitar el paréntesis de cierre incorrecto
         recyclerAprobados.setAdapter(new FormularioAdapter(aprobados, false, null, true) {
             @Override
             public void onBindViewHolder(@NonNull FormularioViewHolder holder, int position) {

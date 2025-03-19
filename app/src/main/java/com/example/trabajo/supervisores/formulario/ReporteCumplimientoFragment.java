@@ -1,4 +1,4 @@
-package com.example.trabajo;
+package com.example.trabajo.supervisores;
 
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
@@ -19,9 +19,10 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.trabajo.Formulario;
+import com.example.trabajo.R;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FieldPath;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
