@@ -66,6 +66,7 @@
         <activity
             android:name=".HistoricosSubActivity"
             android:exported="false" />
+        <activity android:name=".NormasActivity" android:label="Normativas"/>
         <activity android:name=".HistorialActivity"/>
         <activity android:name=".DetalleAprobacionActivity"/>
         <activity

@@ -79,7 +79,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         btnNorma.setOnClickListener(v -> {
-            // Lógica para norma completa
+            startActivity(new Intent(MainActivity.this, NormasActivity.class));
         });
 
         // Autenticación anónima

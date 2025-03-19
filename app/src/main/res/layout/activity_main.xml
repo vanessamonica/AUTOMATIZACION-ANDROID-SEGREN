@@ -33,7 +33,7 @@
         android:id="@+id/btn_norma_completa"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Norma Completa"
+        android:text="Información"
         android:textAllCaps="false"
         android:textSize="16sp"
         android:textColor="@android:color/white"
