@@ -1,4 +1,4 @@
-package com.example.trabajo.supervisores.formulario;
+package com.example.trabajo.supervisores.formulario.adapter;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -202,9 +202,16 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
     }
 
     public static class FormularioViewHolder extends RecyclerView.ViewHolder {
-        TextView tvNombre, tvDni, tvFecha, tvLugar, tvTension, tvCheckboxes, tvFirma, tvEstado;
+        public TextView tvNombre;
+        public TextView tvDni;
+        public TextView tvFecha;
+        public TextView tvLugar;
+        public TextView tvTension;
+        public TextView tvCheckboxes;
+        public TextView tvFirma;
+        public TextView tvEstado;
         ImageView ivFirma;
-        CheckBox checkBox;
+        public CheckBox checkBox;
 
         public FormularioViewHolder(@NonNull View itemView) {
             super(itemView);

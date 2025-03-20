@@ -1,4 +1,4 @@
-package com.example.trabajo;
+package com.example.trabajo.operarios.historicos;
 
 import android.os.Bundle;
 import android.widget.Toast;
@@ -7,6 +7,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.trabajo.Formulario;
+import com.example.trabajo.supervisores.formulario.adapter.FormularioAdapter;
+import com.example.trabajo.R;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 

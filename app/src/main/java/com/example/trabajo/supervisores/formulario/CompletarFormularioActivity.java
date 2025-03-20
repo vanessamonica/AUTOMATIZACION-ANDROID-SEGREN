@@ -1,11 +1,11 @@
-package com.example.trabajo;
+package com.example.trabajo.supervisores.formulario;
 
 import android.os.Bundle;
 import android.util.Log;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.FragmentTransaction;
 
-import com.example.trabajo.supervisores.ReporteCumplimientoFragment;
+import com.example.trabajo.R;
 
 public class CompletarFormularioActivity extends AppCompatActivity {
     private String dniSupervisor;

@@ -1,4 +1,4 @@
-package com.example.trabajo;
+package com.example.trabajo.operarios.formulario;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
@@ -16,7 +16,7 @@ import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
 
-import com.example.trabajo.operarios.formulario.CheckboxFragment;
+import com.example.trabajo.R;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 

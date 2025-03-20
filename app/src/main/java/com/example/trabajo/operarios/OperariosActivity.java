@@ -1,10 +1,13 @@
-package com.example.trabajo;
+package com.example.trabajo.operarios;
 
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.trabajo.R;
+import com.example.trabajo.operarios.historicos.HistoricosActivity;
 
 public class OperariosActivity extends AppCompatActivity {
 

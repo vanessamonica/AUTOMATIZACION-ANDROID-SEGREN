@@ -1,4 +1,4 @@
-package com.example.trabajo.supervisores;
+package com.example.trabajo.supervisores.formulario;
 
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -18,9 +18,9 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.trabajo.CompletarFormularioActivity;
 import com.example.trabajo.Formulario;
 import com.example.trabajo.R;
+import com.example.trabajo.supervisores.formulario.adapter.FormularioAdapter;
 import com.github.gcacace.signaturepad.views.SignaturePad;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldPath;

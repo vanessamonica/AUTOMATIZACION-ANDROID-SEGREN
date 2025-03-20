@@ -1,8 +1,11 @@
-package com.example.trabajo;
+package com.example.trabajo.operarios;
 
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.trabajo.operarios.formulario.FormularioFragment;
+import com.example.trabajo.R;
 
 public class FormularioHostActivity extends AppCompatActivity {
     @Override

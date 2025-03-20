@@ -14,6 +14,9 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.trabajo.normas.NormasActivity;
+import com.example.trabajo.operarios.OperariosActivity;
+import com.example.trabajo.supervisores.formulario.CompletarFormularioActivity;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.appcheck.FirebaseAppCheck;
@@ -141,7 +144,7 @@ public class MainActivity extends AppCompatActivity {
                         String codigoAcceso = codigoAccesoObj != null ? codigoAccesoObj.toString() : null;
 
                         if (codigoAcceso != null && codigoAcceso.equals(password)) {
-                            Intent intent = new Intent(MainActivity.this, SupervisorHomeActivity.class);
+                            Intent intent = new Intent(MainActivity.this, CompletarFormularioActivity.class);
                             intent.putExtra("dniSupervisor", dni);
                             intent.putExtra("nombreSupervisor", document.getString("nombre"));
                             startActivity(intent);

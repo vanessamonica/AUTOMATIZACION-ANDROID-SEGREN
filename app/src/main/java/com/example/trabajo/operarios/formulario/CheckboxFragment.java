@@ -1,4 +1,4 @@
-package com.example.trabajo.operarios;
+package com.example.trabajo.operarios.formulario;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -12,7 +12,6 @@ import android.widget.Button;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.trabajo.CheckboxViewModel;
 import com.example.trabajo.R;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldPath;

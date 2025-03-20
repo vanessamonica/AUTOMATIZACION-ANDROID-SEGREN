@@ -1,4 +1,4 @@
-package com.example.trabajo;
+package com.example.trabajo.operarios.formulario;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;

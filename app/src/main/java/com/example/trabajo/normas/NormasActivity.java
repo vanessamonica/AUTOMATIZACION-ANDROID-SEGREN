@@ -1,6 +1,4 @@
-package com.example.trabajo;
-
-import static androidx.core.content.ContextCompat.startActivity;
+package com.example.trabajo.normas;
 
 import android.content.Intent;
 import android.net.Uri;
@@ -16,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.trabajo.R;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 

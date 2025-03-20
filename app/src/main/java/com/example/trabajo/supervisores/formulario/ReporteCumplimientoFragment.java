@@ -1,4 +1,4 @@
-package com.example.trabajo.supervisores;
+package com.example.trabajo.supervisores.formulario;
 
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.trabajo.Formulario;
 import com.example.trabajo.R;
+import com.example.trabajo.supervisores.formulario.adapter.FormularioAdapter;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -230,7 +231,6 @@ public class ReporteCumplimientoFragment extends Fragment {
         btnAprobados.setTextColor(botonActivo == btnAprobados ? colorActivo : colorInactivo);
     }
     private void actualizarAdapter() {
-        // En pendientes: mostrar checkboxes y datos completos
         adapter.setMostrarCheckboxes(true);
         adapter.setEsModoAprobados(false);
         adapter.notifyDataSetChanged();
