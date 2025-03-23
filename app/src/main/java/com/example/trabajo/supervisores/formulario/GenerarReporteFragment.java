@@ -224,7 +224,6 @@ public class GenerarReporteFragment extends Fragment {
                     aprobacion.put("fecha_aprobacion", new Date());
                     aprobacion.put("estado", "FIRMADO");
                     aprobacion.put("formularios", formIds);
-                    aprobacion.put("firma", firmaBase64);
 
                     FirebaseFirestore.getInstance().collection("aprobados_supervisor")
                             .add(aprobacion)
