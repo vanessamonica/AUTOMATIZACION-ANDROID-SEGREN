@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <external-files-path name="reports" path="Documents/"/>
     <cache-path name="cache" path="cache/"/>
+    <external-files-path
+        name="reportes"
+        path="Reportes/"/>
 </paths>

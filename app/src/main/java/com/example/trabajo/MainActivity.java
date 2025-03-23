@@ -2,7 +2,11 @@ package com.example.trabajo;
 
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,7 +16,10 @@ import android.widget.Button;
 import android.widget.Spinner;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import com.example.trabajo.normas.NormasActivity;
 import com.example.trabajo.operarios.OperariosActivity;
@@ -25,12 +32,16 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreSettings;
+import android.Manifest;
 
 public class MainActivity extends AppCompatActivity {
 
     // Declarar variables miembro
     private Spinner spinnerRol;
     private FirebaseFirestore db;
+
+    private static final int PERMISSION_REQUEST_CODE = 123;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -156,5 +167,17 @@ public class MainActivity extends AppCompatActivity {
                         Toast.makeText(this, "Supervisor no registrado", Toast.LENGTH_SHORT).show();
                     }
                 });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == PERMISSION_REQUEST_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                Toast.makeText(this, "Permisos concedidos", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Los permisos son necesarios para generar reportes", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 }

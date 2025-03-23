@@ -22,6 +22,8 @@ public class Formulario {
     private String deviceId;
     private String foto;
 
+    private Date fechaAprobacion;
+
     // Constructor vacío (requerido para Firebase)
     public Formulario() { }
 
@@ -54,4 +56,6 @@ public class Formulario {
     public void setDeviceId(String deviceId) { this.deviceId = deviceId; }
     public String getFoto() { return foto; }
     public void setFoto(String foto) { this.foto = foto; }
+    public Date getFechaAprobacion() { return fechaAprobacion; }
+    public void setFechaAprobacion(Date fechaAprobacion) { this.fechaAprobacion = fechaAprobacion; }
 }

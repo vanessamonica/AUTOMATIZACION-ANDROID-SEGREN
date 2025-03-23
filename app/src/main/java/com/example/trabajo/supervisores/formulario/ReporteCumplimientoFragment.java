@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.trabajo.Formulario;
 import com.example.trabajo.R;
+import com.example.trabajo.supervisores.formulario.adapter.AprobacionGrupoAdapter;
 import com.example.trabajo.supervisores.formulario.adapter.FormularioAdapter;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -68,6 +69,8 @@ public class ReporteCumplimientoFragment extends Fragment {
     private DocumentSnapshot lastVisible;
     private boolean isLoading = false;
     private boolean esModoAprobados = false;
+    private FormularioAdapter formularioAdapter;
+    private AprobacionGrupoAdapter aprobacionAdapter;
 
     private final FormularioAdapter.OnFormularioSelectListener selectListener =
             new FormularioAdapter.OnFormularioSelectListener() {
@@ -149,9 +152,9 @@ public class ReporteCumplimientoFragment extends Fragment {
 
     private void configurarRecyclerView() {
         // Inicialmente en pendientes: se muestran datos completos (checkbox activado)
-        adapter = new FormularioAdapter(formularios, true, selectListener, false);
+        formularioAdapter = new FormularioAdapter(formularios, true, selectListener, false);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        recyclerView.setAdapter(adapter);
+        recyclerView.setAdapter(formularioAdapter);
 
         recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener(){
             @Override
@@ -181,10 +184,14 @@ public class ReporteCumplimientoFragment extends Fragment {
     }
 
     private void cargarDatosIniciales() {
-        // Inicialmente se muestran pendientes (datos completos)
         esModoAprobados = false;
         resaltarBotonActivo(btnPendientes);
         cargarFormulariosPendientes();
+
+        // Inicializar el adapter si es necesario
+        if (formularioAdapter == null) {
+            formularioAdapter = new FormularioAdapter(formularios, true, selectListener, false);
+        }
     }
 
     private void mostrarAprobados() {
@@ -194,15 +201,40 @@ public class ReporteCumplimientoFragment extends Fragment {
         btnGenerarReporte.setVisibility(View.GONE);
         fabFiltro.setVisibility(View.GONE);
 
-        // Mantener el mismo adaptador y actualizar configuración
-        adapter.setEsModoAprobados(true);
-        adapter.setMostrarCheckboxes(false);
-        lastVisible = null;
-        formularios.clear();
-        adapter.notifyDataSetChanged();
+        // Inicializar el adapter de aprobados si es necesario
+        if (aprobacionAdapter == null) {
+            aprobacionAdapter = new AprobacionGrupoAdapter(new ArrayList<>(), getContext());
+        }
+        recyclerView.setAdapter(aprobacionAdapter); // Cambiar al adapter de aprobados
 
-        cargarFormulariosAprobados();
+        cargarGruposAprobados();
         resaltarBotonActivo(btnAprobados);
+    }
+
+    private void cargarGruposAprobados() {
+        db.collection("aprobados_supervisor")
+                .whereEqualTo("dni_supervisor", dniSupervisor)
+                .orderBy("fecha_aprobacion", Query.Direction.DESCENDING)
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    List<Map<String, Object>> grupos = new ArrayList<>();
+                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                        Map<String, Object> data = doc.getData();
+
+                        // Convertir Timestamp de Firestore a Date
+                        com.google.firebase.Timestamp timestamp = (com.google.firebase.Timestamp) data.get("fecha_aprobacion");
+                        if (timestamp != null) {
+                            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
+                            data.put("fecha_aprobacion", sdf.format(timestamp.toDate()));
+                        }
+
+                        grupos.add(data);
+                    }
+                    aprobacionAdapter.actualizarDatos(grupos);
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(getContext(), "Error al cargar aprobaciones", Toast.LENGTH_SHORT).show();
+                });
     }
 
     private void mostrarPendientes() {
@@ -212,14 +244,11 @@ public class ReporteCumplimientoFragment extends Fragment {
         btnGenerarReporte.setVisibility(View.VISIBLE);
         fabFiltro.setVisibility(View.VISIBLE);
 
-        // Mantener el mismo adaptador
-        adapter.setEsModoAprobados(false);
-        adapter.setMostrarCheckboxes(true);
-        lastVisible = null;
-        formularios.clear();
-        adapter.notifyDataSetChanged();
+        // Resetear el adapter de pendientes
+        recyclerView.setAdapter(formularioAdapter);
+        formularioAdapter.setEsModoAprobados(false);
+        formularioAdapter.setMostrarCheckboxes(true);
 
-        cargarFormulariosPendientes();
         resaltarBotonActivo(btnPendientes);
         actualizarVisibilidadBotonReporte();
     }
@@ -258,7 +287,7 @@ public class ReporteCumplimientoFragment extends Fragment {
         lastVisible = null;
         isLoading = false;
         formularios.clear();
-        adapter.notifyDataSetChanged();
+        formularioAdapter.notifyDataSetChanged();
 
         Query query = db.collectionGroup("formularios")
                 .whereEqualTo("aprobado", false)
@@ -309,7 +338,11 @@ public class ReporteCumplimientoFragment extends Fragment {
                 formularios.add(form);
             }
         }
-        adapter.notifyDataSetChanged(); // Notificar al adaptador aquí
+        if (esModoAprobados) {
+            aprobacionAdapter.notifyDataSetChanged();
+        } else {
+            formularioAdapter.notifyDataSetChanged();
+        } // Notificar al adaptador aquí
 
         if (formularios.isEmpty() && isAdded()) {
             Toast.makeText(getContext(), mensajeVacio, Toast.LENGTH_SHORT).show();

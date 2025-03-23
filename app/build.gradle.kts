@@ -58,6 +58,7 @@ dependencies {
     implementation ("com.google.firebase:firebase-firestore:24.10.2")
     implementation ("com.google.android.gms:play-services-auth:20.7.0")
     implementation ("com.google.android.material:material:1.6.1")
+    implementation ("androidx.core:core:1.9.0")
 }
 
 apply(plugin = "com.google.gms.google-services")
