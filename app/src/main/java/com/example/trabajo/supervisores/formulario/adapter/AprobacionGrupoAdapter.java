@@ -34,6 +34,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -63,18 +64,27 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
         holder.tvFecha.setText(grupo.get("fecha_aprobacion").toString());
         holder.tvEstado.setText(grupo.get("estado").toString());
 
-        List<String> formularios = (List<String>) grupo.get("formularios");
-        holder.tvCantidad.setText("Formularios aprobados: " + formularios.size());
+        Object formulariosObj = grupo.get("formularios");
+        final List<String> finalFormularios; // Variable final
+
+        if (formulariosObj instanceof List) {
+            finalFormularios = (List<String>) formulariosObj;
+        } else if (formulariosObj instanceof String) {
+            String formulariosStr = (String) formulariosObj;
+            finalFormularios = Arrays.asList(formulariosStr.split(","));
+        } else {
+            finalFormularios = new ArrayList<>(); // Caso por defecto
+        }
+
+        holder.tvCantidad.setText("Formularios aprobados: " + finalFormularios.size());
 
         holder.btnDetalle.setOnClickListener(v -> {
             if (holder.recyclerDetalle.getVisibility() == View.VISIBLE) {
-                // Contraer
                 holder.recyclerDetalle.setVisibility(View.GONE);
                 holder.btnVolver.setVisibility(View.GONE);
                 holder.btnDetalle.setVisibility(View.VISIBLE);
             } else {
-                // Expandir
-                cargarDetallesFormularios(formularios, holder);
+                cargarDetallesFormularios(finalFormularios, holder); // Usar finalFormularios
                 holder.recyclerDetalle.setVisibility(View.VISIBLE);
                 holder.btnVolver.setVisibility(View.VISIBLE);
                 holder.btnDetalle.setVisibility(View.GONE);

@@ -140,7 +140,7 @@ public class GenerarReporteFragment extends Fragment {
                     for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
                         Formulario form = doc.toObject(Formulario.class);
                         if (form != null) {
-                            form.setId(doc.getReference().getPath());
+//                            form.setId(doc.getReference().getPath());
                             form.setRef(doc.getReference());
                             aprobados.add(form);
                         }
@@ -185,6 +185,7 @@ public class GenerarReporteFragment extends Fragment {
     }
 
     private void guardarReporte(List<String> formIds) {
+
         Bitmap signature = signatureView.getSignatureBitmap();
         if (signature == null) {
             Toast.makeText(getContext(), "La firma es obligatoria", Toast.LENGTH_SHORT).show();
@@ -223,6 +224,7 @@ public class GenerarReporteFragment extends Fragment {
                     aprobacion.put("fecha_aprobacion", new Date());
                     aprobacion.put("estado", "FIRMADO");
                     aprobacion.put("formularios", formIds);
+                    aprobacion.put("firma", firmaBase64);
 
                     FirebaseFirestore.getInstance().collection("aprobados_supervisor")
                             .add(aprobacion)
