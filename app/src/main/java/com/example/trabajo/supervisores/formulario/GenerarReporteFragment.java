@@ -69,7 +69,6 @@ public class GenerarReporteFragment extends Fragment {
         signatureView = view.findViewById(R.id.signatureView);
         signatureView.setSaveEnabled(false);
         btnGuardar = view.findViewById(R.id.btnGuardarReporte);
-        btnDescargar = view.findViewById(R.id.btnDescargarReporte);
         btnBorrarFirma = view.findViewById(R.id.btnBorrarFirma);
         recyclerAprobados = view.findViewById(R.id.recyclerAprobados);
         tvMensajeAprobado = view.findViewById(R.id.tvMensajeAprobado);
@@ -86,26 +85,27 @@ public class GenerarReporteFragment extends Fragment {
 
         btnBorrarFirma.setOnClickListener(v -> signatureView.clear());
         btnGuardar.setOnClickListener(v -> guardarReporte(formIds));
-        btnDescargar.setOnClickListener(v -> descargarReporte());
         btnIrCompletarFormulario.setOnClickListener(v -> {
-            Intent intent = new Intent(getActivity(), CompletarFormularioActivity.class);
-            intent.putExtra("dniSupervisor", dniSupervisor);
-            intent.putExtra("nombreSupervisor", nombreSupervisor);
-            startActivity(intent);
+            if (getActivity() != null) {
+                getActivity().finish(); // Cierra el activity actual
+                Intent intent = new Intent(getActivity(), CompletarFormularioActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                intent.putExtra("dniSupervisor", dniSupervisor);
+                intent.putExtra("nombreSupervisor", nombreSupervisor);
+                startActivity(intent);
+            }
         });
 
         return view;
     }
     private void inicializarVistas(View view) {
         btnGuardar = view.findViewById(R.id.btnGuardarReporte);
-        btnDescargar = view.findViewById(R.id.btnDescargarReporte);
         btnBorrarFirma = view.findViewById(R.id.btnBorrarFirma);
         recyclerAprobados = view.findViewById(R.id.recyclerAprobados);
         tvMensajeAprobado = view.findViewById(R.id.tvMensajeAprobado);
         btnIrCompletarFormulario = view.findViewById(R.id.btnIrCompletarFormulario);
 
         btnBorrarFirma.setOnClickListener(v -> signatureView.clear());
-        btnDescargar.setOnClickListener(v -> descargarReporte());
     }
 
     private void cargarNombresEPP() {
@@ -259,147 +259,4 @@ public class GenerarReporteFragment extends Fragment {
                 .addOnFailureListener(e -> Log.e("GenerarReporte", "Error al actualizar 'aprobado'", e));
     }
 
-    private void descargarReporte() {
-//        new GenerarPDFTask().execute();
-    }
-
-//    private class GenerarPDFTask extends AsyncTask<Void, Void, File> {
-//        @Override
-//        protected File doInBackground(Void... voids) {
-//            try {
-//                return generarPDF();
-//            } catch (Exception e) {
-//                Log.e("PDF Error", e.getMessage(), e);
-//                return null;
-//            }
-//        }
-//
-//        @Override
-//        protected void onPostExecute(File pdfFile) {
-//            if (pdfFile != null) {
-//                compartirPDF(pdfFile);
-//            } else {
-//                Toast.makeText(getContext(), "Error al generar el PDF", Toast.LENGTH_SHORT).show();
-//            }
-//        }
-//    }
-//
-//    private File generarPDF() throws Exception {
-//        File pdfFile = new File(requireContext().getExternalFilesDir(null),
-//                "Reporte_" + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date()) + ".pdf");
-//
-//        try (PdfWriter writer = new PdfWriter(pdfFile);
-//             PdfDocument pdf = new PdfDocument(writer);
-//             Document document = new Document(pdf)) {
-//
-//            agregarCabecera(document);
-//            agregarDatosSupervisor(document);
-//            agregarPersonalAprobado(document);
-//            agregarFirma(document);
-//
-//            return pdfFile;
-//        }
-//    }
-
-//    private void agregarCabecera(Document document) throws Exception {
-//        // Logo
-//        Bitmap bitmap = BitmapFactory.decodeResource(getResources(), R.drawable.logo_empresa);
-//        ByteArrayOutputStream logoStream = new ByteArrayOutputStream();
-//        bitmap.compress(Bitmap.CompressFormat.PNG, 100, logoStream);
-//        ImageData imageData = ImageDataFactory.create(logoStream.toByteArray());
-//        document.add(new Image(imageData).setWidth(100).setHorizontalAlignment(HorizontalAlignment.LEFT));
-//
-//        // Encabezado
-//        document.add(new Paragraph("CUMPLIMIENTO DE NORMATIVA DE SEGURIDAD ELECTRICA")
-//                .setTextAlignment(TextAlignment.CENTER)
-//                .setBold()
-//                .setFontSize(16));
-//    }
-
-//    private void agregarDatosSupervisor(Document document) {
-//        Table table = new Table(new float[]{2, 3});
-//        table.setWidth(UnitValue.createPercentValue(100));
-//
-//        agregarFilaTabla(table, "Supervisor:", nombreSupervisor);
-//        agregarFilaTabla(table, "DNI Supervisor:", dniSupervisor);
-//        agregarFilaTabla(table, "Fecha:", new SimpleDateFormat("dd/MM/yyyy HH:mm").format(new Date()));
-//
-//        document.add(table);
-//    }
-
-//    private void agregarPersonalAprobado(Document document) {
-//        document.add(new Paragraph("Personal Aprobado:")
-//                .setBold()
-//                .setMarginTop(20));
-//
-//        Table table = new Table(new float[]{1, 3, 2, 4, 2});
-//        table.setWidth(UnitValue.createPercentValue(100));
-//
-//        // Encabezados
-//        table.addHeaderCell(crearCelda("N°", true));
-//        table.addHeaderCell(crearCelda("Nombre", true));
-//        table.addHeaderCell(crearCelda("DNI", true));
-//        table.addHeaderCell(crearCelda("EPPs Utilizados", true));
-//        table.addHeaderCell(crearCelda("Fecha", true));
-//
-//        // Datos
-//        int index = 1;
-//        for (Formulario form : aprobadosList) {
-//            table.addCell(crearCelda(String.valueOf(index++), false));
-//            table.addCell(crearCelda(form.getNombres() + " " + form.getApellidos(), false));
-//            table.addCell(crearCelda(form.getDni(), false));
-//            table.addCell(crearCelda(obtenerEPPsFormateados(form.getEpps()), false));
-//            table.addCell(crearCelda(new SimpleDateFormat("dd/MM/yyyy HH:mm").format(form.getFecha()), false));
-//        }
-//
-//        document.add(table);
-//    }
-
-//    private String obtenerEPPsFormateados(Map<String, Boolean> epps) {
-//        StringBuilder sb = new StringBuilder();
-//        for (Map.Entry<String, Boolean> entry : epps.entrySet()) {
-//            if (entry.getValue()) {
-//                sb.append("- ").append(eppNombres.get(entry.getKey())).append("\n");
-//            }
-//        }
-//        return sb.toString();
-//    }
-
-//    private void agregarFirma(Document document) throws Exception {
-//        if (signatureView.getSignatureBitmap() != null) {
-//            ByteArrayOutputStream stream = new ByteArrayOutputStream();
-//            signatureView.getSignatureBitmap().compress(Bitmap.CompressFormat.PNG, 100, stream);
-//            Image firmaImg = new Image(ImageDataFactory.create(stream.toByteArray()))
-//                    .setWidth(150)
-//                    .setHorizontalAlignment(HorizontalAlignment.RIGHT);
-//            document.add(firmaImg);
-//        }
-//    }
-
-//    private Cell crearCelda(String texto, boolean isHeader) {
-//        return new Cell()
-//                .add(new Paragraph(texto)
-//                        .setTextAlignment(TextAlignment.LEFT)
-//                        .setFontSize(isHeader ? 12 : 10)
-//                .setPadding(5);
-//    }
-
-//    private void agregarFilaTabla(Table table, String titulo, String valor) {
-//        table.addCell(crearCelda(titulo, true));
-//        table.addCell(crearCelda(valor, false));
-//    }
-
-//    private void compartirPDF(File pdfFile) {
-//        Uri contentUri = FileProvider.getUriForFile(
-//                requireContext(),
-//                requireContext().getPackageName() + ".fileprovider",
-//                pdfFile
-//        );
-//
-//        Intent shareIntent = new Intent(Intent.ACTION_SEND);
-//        shareIntent.setType("application/pdf");
-//        shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
-//        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-//        startActivity(Intent.createChooser(shareIntent, "Compartir Reporte"));
-//    }
 }
