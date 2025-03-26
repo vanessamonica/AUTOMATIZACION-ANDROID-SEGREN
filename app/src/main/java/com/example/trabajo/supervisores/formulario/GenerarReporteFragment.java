@@ -15,6 +15,8 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -37,7 +39,7 @@ import java.util.Map;
 public class GenerarReporteFragment extends Fragment {
 
     private SignaturePad signatureView;
-    private Button btnGuardar, btnDescargar, btnBorrarFirma, btnIrCompletarFormulario;
+    private Button btnGuardar,btnBorrarFirma;
     private RecyclerView recyclerAprobados;
     private TextView tvMensajeAprobado; // Muestra "Personal Aprobado"
 
@@ -72,10 +74,8 @@ public class GenerarReporteFragment extends Fragment {
         btnBorrarFirma = view.findViewById(R.id.btnBorrarFirma);
         recyclerAprobados = view.findViewById(R.id.recyclerAprobados);
         tvMensajeAprobado = view.findViewById(R.id.tvMensajeAprobado);
-        btnIrCompletarFormulario = view.findViewById(R.id.btnIrCompletarFormulario);
 
         tvMensajeAprobado.setVisibility(View.GONE);
-        btnIrCompletarFormulario.setVisibility(View.GONE);
 
         // Recuperar la lista de formularios aprobados (se pasan en "formIds")
         List<String> formIds = getArguments().getStringArrayList("formIds");
@@ -85,16 +85,16 @@ public class GenerarReporteFragment extends Fragment {
 
         btnBorrarFirma.setOnClickListener(v -> signatureView.clear());
         btnGuardar.setOnClickListener(v -> guardarReporte(formIds));
-        btnIrCompletarFormulario.setOnClickListener(v -> {
-            if (getActivity() != null) {
-                getActivity().finish(); // Cierra el activity actual
-                Intent intent = new Intent(getActivity(), CompletarFormularioActivity.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-                intent.putExtra("dniSupervisor", dniSupervisor);
-                intent.putExtra("nombreSupervisor", nombreSupervisor);
-                startActivity(intent);
-            }
-        });
+//        btnIrCompletarFormulario.setOnClickListener(v -> {
+//            if (getActivity() != null) {
+//                getActivity().finish(); // Cierra el activity actual
+//                Intent intent = new Intent(getActivity(), CompletarFormularioActivity.class);
+//                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+//                intent.putExtra("dniSupervisor", dniSupervisor);
+//                intent.putExtra("nombreSupervisor", nombreSupervisor);
+//                startActivity(intent);
+//            }
+//        });
 
         return view;
     }
@@ -103,7 +103,6 @@ public class GenerarReporteFragment extends Fragment {
         btnBorrarFirma = view.findViewById(R.id.btnBorrarFirma);
         recyclerAprobados = view.findViewById(R.id.recyclerAprobados);
         tvMensajeAprobado = view.findViewById(R.id.tvMensajeAprobado);
-        btnIrCompletarFormulario = view.findViewById(R.id.btnIrCompletarFormulario);
 
         btnBorrarFirma.setOnClickListener(v -> signatureView.clear());
     }
@@ -214,9 +213,17 @@ public class GenerarReporteFragment extends Fragment {
                     tvMensajeAprobado.setText("Personal Aprobado");
                     tvMensajeAprobado.setTextColor(Color.GREEN);
                     tvMensajeAprobado.setVisibility(View.VISIBLE);
-                    btnIrCompletarFormulario.setVisibility(View.VISIBLE);
                     Toast.makeText(getContext(), "Reporte guardado", Toast.LENGTH_SHORT).show();
 
+                    // Navegar al fragmento de ReporteCumplimiento
+                    if (getActivity() != null) {
+               getActivity().finish(); // Cierra el activity actual
+               Intent intent = new Intent(getActivity(), CompletarFormularioActivity.class);
+               intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+               intent.putExtra("dniSupervisor", dniSupervisor);
+               intent.putExtra("nombreSupervisor", nombreSupervisor);
+               startActivity(intent);
+           }
                     // Opcional: Guardar en 'aprobados_supervisor'
                     Map<String, Object> aprobacion = new HashMap<>();
                     aprobacion.put("dni_supervisor", dniSupervisor);

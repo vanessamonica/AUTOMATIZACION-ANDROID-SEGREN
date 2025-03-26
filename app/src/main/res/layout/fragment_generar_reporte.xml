@@ -87,17 +87,6 @@
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:textColor="@color/primary_color"/>
 
-                <!-- Botón Navegación -->
-                <Button
-                    android:id="@+id/btnIrCompletarFormulario"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="32dp"
-                    android:text="Completar otro formulario"
-                    android:visibility="gone"
-                    style="@style/Widget.MaterialComponents.Button.TextButton"
-                    android:textColor="@color/primaryDark"/>
-
             </LinearLayout>
         </ScrollView>
     </androidx.cardview.widget.CardView>
