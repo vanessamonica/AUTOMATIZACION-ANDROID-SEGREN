@@ -58,4 +58,7 @@ public class Formulario {
     public void setFoto(String foto) { this.foto = foto; }
     public Date getFechaAprobacion() { return fechaAprobacion; }
     public void setFechaAprobacion(Date fechaAprobacion) { this.fechaAprobacion = fechaAprobacion; }
+    public boolean tieneEPP(String nombreEPP) {
+        return checkboxes != null && checkboxes.contains(nombreEPP);
+    }
 }

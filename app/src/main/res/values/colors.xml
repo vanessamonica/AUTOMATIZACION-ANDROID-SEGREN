@@ -20,4 +20,7 @@
     <color name="rojo_rechazado">#F44336</color>
     <color name="colorPrimary">#2196F3</color>
     <color name="green_500">#4CAF50</color>
+    <color name="color_primary">#0F1C2E</color>  <!-- Azul oscuro -->
+    <color name="color_secondary">#F16522</color> <!-- Naranja -->
+    <color name="table_header_bg">#F5F5F5</color> <!-- Gris claro -->
 </resources>

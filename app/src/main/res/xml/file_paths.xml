@@ -7,5 +7,15 @@
     <external-files-path
         name="my_images"
         path="Pictures/" />
+    <!-- Para almacenamiento externo público -->
+    <external-path name="external_documents" path="Documents/"/>
 
+    <!-- Para almacenamiento interno de la app -->
+    <files-path name="internal_documents" path="Documents/"/>
+
+    <!-- Para archivos en getExternalFilesDir() -->
+    <external-files-path name="app_documents" path="Documents/"/>
+
+    <!-- Para archivos en getExternalCacheDir() -->
+    <external-cache-path name="cache_documents" path="Documents/"/>
 </paths>
