@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Matrix;
 import android.media.ExifInterface;
@@ -224,17 +225,25 @@ public class PhotoSignatureFragment extends Fragment {
             return;
         }
 
-        // Comprimir y convertir la foto a Base64
-        ByteArrayOutputStream photoStream = new ByteArrayOutputStream();
-        // Ajusta la calidad (por ejemplo, 50 o 60) para reducir el tamaño del archivo
-        photoBitmap.compress(Bitmap.CompressFormat.JPEG, 60, photoStream);
-        String photoBase64 = Base64.encodeToString(photoStream.toByteArray(), Base64.DEFAULT);
 
-        // Convertir firma a Base64
-        Bitmap firmaBitmap = signaturePad.getSignatureBitmap();
-        ByteArrayOutputStream firmaStream = new ByteArrayOutputStream();
-        firmaBitmap.compress(Bitmap.CompressFormat.PNG, 100, firmaStream);
-        String firmaBase64 = Base64.encodeToString(firmaStream.toByteArray(), Base64.DEFAULT);
+        try {
+            // 1. Comprimir la imagen
+            File compressedImageFile = ImageCompressor.compress(requireContext(), currentPhotoPath);
+
+            // 2. Convertir a Bitmap desde el archivo comprimido
+            Bitmap compressedBitmap = BitmapFactory.decodeFile(compressedImageFile.getAbsolutePath());
+
+            // 3. Convertir a Base64
+            ByteArrayOutputStream photoStream = new ByteArrayOutputStream();
+            compressedBitmap.compress(Bitmap.CompressFormat.JPEG, 80, photoStream);
+            String photoBase64 = Base64.encodeToString(photoStream.toByteArray(), Base64.DEFAULT);
+
+
+            // Convertir firma a Base64
+            Bitmap firmaBitmap = signaturePad.getSignatureBitmap();
+            ByteArrayOutputStream firmaStream = new ByteArrayOutputStream();
+            firmaBitmap.compress(Bitmap.CompressFormat.JPEG, 70, firmaStream); // 70% calidad
+            String firmaBase64 = Base64.encodeToString(firmaStream.toByteArray(), Base64.DEFAULT);
 
         String deviceId = Settings.Secure.getString(getActivity().getContentResolver(), Settings.Secure.ANDROID_ID);
 
@@ -265,6 +274,10 @@ public class PhotoSignatureFragment extends Fragment {
                 .addOnFailureListener(e -> {
                     Toast.makeText(getActivity(), "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
+
+        } catch (IOException e) {
+            Toast.makeText(getActivity(), "Error comprimiendo imagen: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
     }
 
     private String normalizeString(String s) {
