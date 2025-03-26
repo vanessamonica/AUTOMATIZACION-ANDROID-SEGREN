@@ -36,9 +36,9 @@ import android.Manifest;
 
 public class MainActivity extends AppCompatActivity {
 
-    // Declarar variables miembro
     private Spinner spinnerRol;
     private FirebaseFirestore db;
+    private boolean isSpinnerInitialized = false;
 
     private static final int PERMISSION_REQUEST_CODE = 123;
 
@@ -79,8 +79,12 @@ public class MainActivity extends AppCompatActivity {
         spinnerRol.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                String selectedRole = parent.getItemAtPosition(position).toString();
+                if (!isSpinnerInitialized) {
+                    isSpinnerInitialized = true;
+                    return;
+                }
 
+                String selectedRole = parent.getItemAtPosition(position).toString();
                 if (selectedRole.equals("Supervisores")) {
                     mostrarDialogoLogin();
                 } else if (selectedRole.equals("Operarios")) {
@@ -90,7 +94,10 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
+
         });
+
+
 
         btnNorma.setOnClickListener(v -> {
             startActivity(new Intent(MainActivity.this, NormasActivity.class));
@@ -105,6 +112,16 @@ public class MainActivity extends AppCompatActivity {
                         Log.e("Auth", "Error de autenticación", task.getException());
                     }
                 });
+    }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        resetSpinner();
+    }
+
+    private void resetSpinner() {
+        isSpinnerInitialized = false;
+        spinnerRol.setSelection(0); // Vuelve a la posición inicial
     }
 
     private void mostrarDialogoLogin() {

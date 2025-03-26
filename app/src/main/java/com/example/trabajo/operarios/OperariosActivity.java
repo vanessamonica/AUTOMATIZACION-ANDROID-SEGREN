@@ -12,6 +12,11 @@ import com.example.trabajo.operarios.historicos.HistoricosActivity;
 public class OperariosActivity extends AppCompatActivity {
 
     @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        finish();
+    }
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_operarios);

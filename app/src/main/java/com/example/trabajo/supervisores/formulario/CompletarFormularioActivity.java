@@ -12,6 +12,12 @@ public class CompletarFormularioActivity extends AppCompatActivity {
     private String nombreSupervisor;
 
     @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        finish(); // Asegura cerrar la actividad correctamente
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_completar_formulario);
