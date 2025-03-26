@@ -71,6 +71,7 @@ public class ReporteCumplimientoFragment extends Fragment {
     private boolean esModoAprobados = false;
     private FormularioAdapter formularioAdapter;
     private AprobacionGrupoAdapter aprobacionAdapter;
+    private int totalAprobaciones;
 
     private final FormularioAdapter.OnFormularioSelectListener selectListener =
             new FormularioAdapter.OnFormularioSelectListener() {
@@ -218,16 +219,17 @@ public class ReporteCumplimientoFragment extends Fragment {
                 .get()
                 .addOnSuccessListener(querySnapshot -> {
                     List<Map<String, Object>> grupos = new ArrayList<>();
+                    int totalDocumentos = querySnapshot.size();
+                    int contador = 1; // Iniciar desde 1
                     for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
                         Map<String, Object> data = doc.getData();
-
-                        // Convertir Timestamp de Firestore a Date
+                        data.put("numero_secuencia", totalDocumentos - contador + 1);
+                        contador++;
                         com.google.firebase.Timestamp timestamp = (com.google.firebase.Timestamp) data.get("fecha_aprobacion");
                         if (timestamp != null) {
                             SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
                             data.put("fecha_aprobacion", sdf.format(timestamp.toDate()));
                         }
-
                         grupos.add(data);
                     }
                     aprobacionAdapter.actualizarDatos(grupos);
@@ -271,7 +273,7 @@ public class ReporteCumplimientoFragment extends Fragment {
 
         db.collectionGroup("formularios")
                 .whereEqualTo("aprobado", true)
-                .orderBy("fecha", Query.Direction.DESCENDING)
+                .orderBy("fecha", Query.Direction.ASCENDING)
                 .get()
                 .addOnSuccessListener(querySnapshot -> {
                     if (!isAdded()) return;

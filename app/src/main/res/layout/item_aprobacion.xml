@@ -4,66 +4,84 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="8dp">
-    <!-- En item_aprobacion.xml -->
+
+    <!-- Contenedor principal -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="16dp">
 
+        <!-- Botón Volver (se muestra cuando se presiona detalle) -->
+        <Button
+            android:id="@+id/btnVolver"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Volver"
+            android:layout_gravity="start"
+            android:layout_marginTop="8dp"
+            android:visibility="gone"
+            android:background="@color/soft_blue"
+            android:textColor="@android:color/white"/>
+
+        <!-- Información principal -->
         <TextView
-            android:id="@+id/tvSupervisor"
+            android:id="@+id/tvNombre"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:textStyle="bold"/>
-
+            android:layout_marginTop="8dp"/>
         <TextView
             android:id="@+id/tvFecha"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"/>
-
         <TextView
             android:id="@+id/tvEstado"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:visibility="gone"
             android:textColor="#4CAF50"/>
-
         <TextView
             android:id="@+id/tvCantidad"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"/>
 
-        <Button
-            android:id="@+id/btnDetalle"
-            android:layout_width="wrap_content"
+        <!-- Contenedor horizontal para los dos botones de acción -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Ver detalle"
-            android:layout_gravity="end"/>
-        <!-- Agrega estas propiedades al RecyclerView -->
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp">
+
+            <Button
+                android:id="@+id/btnDetalle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Ver detalle"
+                android:background="@color/soft_blue"
+                android:textColor="@android:color/white"/>
+
+            <Button
+                android:id="@+id/btnReporte"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Generar PDF"
+                android:layout_marginStart="8dp"
+                android:background="@color/soft_blue"
+                android:textColor="@android:color/white"/>
+        </LinearLayout>
+
+        <!-- RecyclerView para mostrar la información de cada aprobado -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerDetalle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:padding="8dp"
-            android:background="@color/colorPrimary"
-            android:visibility="gone"/>
-
-        <Button
-            android:id="@+id/btnReporte"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Generar PDF"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"/>
-        <Button
-            android:id="@+id/btnVolver"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Volver"
+            android:background="@color/soft_blue"
             android:visibility="gone"/>
     </LinearLayout>
 </androidx.cardview.widget.CardView>

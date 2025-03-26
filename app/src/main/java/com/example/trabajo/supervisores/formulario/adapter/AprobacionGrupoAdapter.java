@@ -39,15 +39,19 @@ import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import org.w3c.dom.Text;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.text.BreakIterator;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupoAdapter.ViewHolder> {
@@ -71,8 +75,9 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Map<String, Object> grupo = gruposAprobados.get(position);
-
-        holder.tvSupervisor.setText(grupo.get("nombre_supervisor").toString());
+        int numeroSecuencia = (int) grupo.get("numero_secuencia");
+        String numeroFormateado = String.format(Locale.getDefault(), "%03d", numeroSecuencia);
+        holder.tvNombre.setText("Aprobación " + numeroFormateado);
         holder.tvFecha.setText(grupo.get("fecha_aprobacion").toString());
         holder.tvEstado.setText(grupo.get("estado").toString());
 
@@ -622,7 +627,8 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView tvSupervisor, tvFecha, tvEstado, tvCantidad;
+        TextView tvNombre;
+        TextView tvFecha, tvEstado, tvCantidad;
         Button btnDetalle, btnReporte;
         RecyclerView recyclerDetalle;
         Button btnVolver;
@@ -630,7 +636,7 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             btnVolver = itemView.findViewById(R.id.btnVolver);
-            tvSupervisor = itemView.findViewById(R.id.tvSupervisor);
+            tvNombre = itemView.findViewById(R.id.tvNombre);
             tvFecha = itemView.findViewById(R.id.tvFecha);
             tvEstado = itemView.findViewById(R.id.tvEstado);
             tvCantidad = itemView.findViewById(R.id.tvCantidad);
@@ -640,4 +646,4 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
             recyclerDetalle.setLayoutManager(new LinearLayoutManager(itemView.getContext()));
         }
     }
-}
+} 
