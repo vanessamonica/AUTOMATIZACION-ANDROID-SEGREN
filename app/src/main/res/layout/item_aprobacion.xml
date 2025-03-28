@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
+<com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    app:cardBackgroundColor="#1E7583D3"
     android:layout_margin="8dp">
 
     <!-- Contenedor principal -->
@@ -39,9 +41,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
+            android:gravity="center_vertical"
             android:layout_marginTop="8dp">
 
-            <Button
+<!--            <Button
                 android:id="@+id/btnVolver"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -65,10 +68,27 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Generar PDF"
+                  android:text="Generar PDF"
                 android:layout_marginStart="8dp"
                 android:background="@color/soft_blue"
-                android:textColor="@android:color/white"/>
+                android:textColor="@android:color/white"/>-->
+
+            <ToggleButton
+                android:id="@+id/btnDetalle"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:scaleType="fitXY"
+                android:textOn="Ocultar"
+                android:textOff="Detalle"
+                android:textColor="@android:color/white"
+                android:background="@color/primary_color" />
+            <ImageButton
+                android:id="@+id/btnReporte"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:scaleType="fitXY"
+                android:contentDescription="TODO"
+                app:srcCompat="@drawable/icon_pdf" />
         </LinearLayout>
 
         <!-- RecyclerView para mostrar la información de cada aprobado -->
@@ -78,7 +98,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:padding="8dp"
-            android:background="@color/soft_blue"
+            android:background="#277583D3"
             android:visibility="gone"/>
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

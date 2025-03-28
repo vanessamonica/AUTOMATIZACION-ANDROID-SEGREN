@@ -5,8 +5,8 @@
     <string name="prompt_estacion">Seleccione la estación</string>
     <string name="prompt_tension">Seleccione el nivel de tensión</string>
     <string-array name="roles_array">
-        <item>Seleccione su rol</item>
-        <item>Supervisores</item>
-        <item>Operarios</item>
+        <item>--Seleccione--</item>
+        <item>Supervisor</item>
+        <item>Operador</item>
     </string-array>
 </resources>

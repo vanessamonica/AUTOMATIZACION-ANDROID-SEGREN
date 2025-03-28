@@ -23,8 +23,10 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.ToggleButton;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.FileProvider;
@@ -96,6 +98,7 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
 
         holder.tvCantidad.setText("Nº Formularios: " + finalFormularios.size());
 
+        /*
         holder.btnDetalle.setOnClickListener(v -> {
             if (holder.recyclerDetalle.getVisibility() == View.VISIBLE) {
                 holder.recyclerDetalle.setVisibility(View.GONE);
@@ -114,6 +117,17 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
             holder.btnVolver.setVisibility(View.GONE);
             holder.btnDetalle.setVisibility(View.VISIBLE);
         });
+        */
+
+        holder.btnDetalle.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) {
+                cargarDetallesFormularios(finalFormularios, holder); // Usar finalFormularios
+                holder.recyclerDetalle.setVisibility(View.VISIBLE);
+            } else {
+                holder.recyclerDetalle.setVisibility(View.GONE);
+            }
+        });
+
         holder.btnReporte.setOnClickListener(v -> generarReportePDF(grupo));
     }
 
@@ -461,6 +475,7 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
             Toast.makeText(context, "No se encontró ninguna aplicación para abrir PDF", Toast.LENGTH_SHORT).show();
         }
     }
+
     private void sharePDF(File file) {
         Uri contentUri = FileProvider.getUriForFile(
                 context,
@@ -480,7 +495,7 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
         Paint bgPaint = new Paint();
         bgPaint.setColor(tieneEPP ? Color.GREEN : Color.RED);
         canvas.drawRect(x, y - 15, x + width, y + 5, bgPaint);
-        canvas.drawText(tieneEPP ? "✓" : "✗", x + (width/2) - 5, y, textPaint);
+        canvas.drawText(tieneEPP ? "✓" : "✗", x + (width / 2) - 5, y, textPaint);
     }
 
     private void drawSignatureSection(Canvas canvas, int margin, int y, Map<String, Object> grupo, Paint textPaint) {
@@ -616,7 +631,6 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
     }
 
 
-
     public void actualizarDatos(List<Map<String, Object>> nuevosDatos) {
         gruposAprobados.clear();
         gruposAprobados.addAll(nuevosDatos);
@@ -631,13 +645,14 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvNombre;
         TextView tvFecha, tvEstado, tvCantidad;
-        Button btnDetalle, btnReporte;
+        ImageButton btnReporte;
+        ToggleButton btnDetalle;
         RecyclerView recyclerDetalle;
-        Button btnVolver;
+        //Button btnVolver;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
-            btnVolver = itemView.findViewById(R.id.btnVolver);
+            //btnVolver = itemView.findViewById(R.id.btnVolver);
             tvNombre = itemView.findViewById(R.id.tvNombre);
             tvFecha = itemView.findViewById(R.id.tvFecha);
             tvEstado = itemView.findViewById(R.id.tvEstado);
@@ -646,6 +661,8 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
             btnReporte = itemView.findViewById(R.id.btnReporte);
             recyclerDetalle = itemView.findViewById(R.id.recyclerDetalle);
             recyclerDetalle.setLayoutManager(new LinearLayoutManager(itemView.getContext()));
+
+
         }
     }
 } 

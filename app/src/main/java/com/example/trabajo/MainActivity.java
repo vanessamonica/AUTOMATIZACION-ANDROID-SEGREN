@@ -13,6 +13,7 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.Spinner;
 import android.widget.Toast;
 
@@ -33,6 +34,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreSettings;
+
 import android.Manifest;
 
 public class MainActivity extends AppCompatActivity {
@@ -42,6 +44,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean isSpinnerInitialized = false;
 
     private static final int PERMISSION_REQUEST_CODE = 123;
+    private String currentRole = "";
 
 
     @Override
@@ -66,13 +69,21 @@ public class MainActivity extends AppCompatActivity {
         // Inicializar componentes
         spinnerRol = findViewById(R.id.spinnerRol);
         Button btnNorma = findViewById(R.id.btn_norma_completa);
+        ImageButton btnLogin = findViewById(R.id.btnLogin);
 
         // Configurar spinner
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+        // Datos para el Spinner
+        String[] options = {"--Seleccione--", "Supervisor", "Operador"};
+        ArrayAdapter<CharSequence> adapter = new ArrayAdapter<>(
                 this,
-                R.array.roles_array,
-                R.layout.spinner_item // Layout para item seleccionado
+                R.layout.spinner_item, // Layout para item seleccionado
+                options
         );
+//        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+//                this,
+//                R.array.roles_array,
+//                R.layout.spinner_item // Layout para item seleccionado
+//        );
 
         adapter.setDropDownViewResource(R.layout.spinner_dropdown_item); // Layout para dropdown
         spinnerRol.setAdapter(adapter);
@@ -80,26 +91,40 @@ public class MainActivity extends AppCompatActivity {
         spinnerRol.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                if (!isSpinnerInitialized) {
-                    isSpinnerInitialized = true;
-                    return;
-                }
+                currentRole = "";
+//                if (!isSpinnerInitialized) {
+//                    isSpinnerInitialized = true;
+//                    return;
+//                }
 
-                String selectedRole = parent.getItemAtPosition(position).toString();
-                if (selectedRole.equals("Supervisores")) {
-                    mostrarDialogoLogin();
-                } else if (selectedRole.equals("Operarios")) {
-//                    startActivity(new Intent(MainActivity.this, OperariosActivity.class));
-                    startActivity(new Intent(MainActivity.this, OperadorActivity.class));
-                }
+//                String selectedRole = parent.getItemAtPosition(position).toString();
+//
+//                if (selectedRole.equals("Supervisores")) {
+//                    mostrarDialogoLogin();
+//                } else if (selectedRole.equals("Operarios")) {
+////                    startActivity(new Intent(MainActivity.this, OperariosActivity.class));
+//                    startActivity(new Intent(MainActivity.this, OperadorActivity.class));
+//                }
+
+                currentRole = parent.getItemAtPosition(position).toString();
             }
 
             @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
 
         });
 
-
+        btnLogin.setOnClickListener(v -> {
+            if (currentRole.equals("Supervisor")) {
+                mostrarDialogoLogin();
+            } else if (currentRole.equals("Operador")) {
+                startActivity(new Intent(MainActivity.this, OperadorActivity.class));
+            }
+            else{
+                Toast.makeText(this,"Seleccione un rol",Toast.LENGTH_SHORT).show();
+            }
+        });
 
         btnNorma.setOnClickListener(v -> {
             startActivity(new Intent(MainActivity.this, NormasActivity.class));
@@ -115,6 +140,7 @@ public class MainActivity extends AppCompatActivity {
                     }
                 });
     }
+
     @Override
     protected void onResume() {
         super.onResume();
