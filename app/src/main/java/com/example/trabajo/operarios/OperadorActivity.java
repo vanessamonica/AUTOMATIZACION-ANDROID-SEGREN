@@ -20,9 +20,12 @@ import com.example.trabajo.supervisores.formulario.adapter.FormularioAdapter;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class OperadorActivity extends AppCompatActivity {
     private RecyclerView recyclerView;
@@ -69,22 +72,55 @@ public class OperadorActivity extends AppCompatActivity {
     }
 
     private void cargarDatos() {
-        db.collectionGroup("formularios")
-                .get()
-                .addOnCompleteListener(task -> {
-                    if (task.isSuccessful()) {
-                        formularios.clear();
-                        for (QueryDocumentSnapshot document : task.getResult()) {
-                            Formulario form = document.toObject(Formulario.class);
-                            form.setId(document.getId());
-                            formularios.add(form);
+        ExecutorService executorService = Executors.newSingleThreadExecutor();
+        executorService.execute(() -> {
+            db.collectionGroup("formularios")
+                    .get()
+                    .addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            formularios.clear();
+                            for (QueryDocumentSnapshot document : task.getResult()) {
+                                Formulario form = document.toObject(Formulario.class);
+                                form.setId(document.getId());
+                                formularios.add(form);
+                            }
+                            // Instanciar adaptador con null como listener
+                            adapter = new FormularioAdapter(formularios, false, null, true); // Modo aprobados
+                            recyclerView.setAdapter(adapter);
+                        } else {
+                            Toast.makeText(this, "Error al cargar datos", Toast.LENGTH_SHORT).show();
                         }
-                        // Instanciar adaptador con null como listener
-                        adapter = new FormularioAdapter(formularios, false, null, true); // Modo aprobados
-                        recyclerView.setAdapter(adapter);
-                    } else {
-                        Toast.makeText(this, "Error al cargar datos", Toast.LENGTH_SHORT).show();
-                    }
-                });
+                    }).addOnFailureListener(error ->{
+                        error.printStackTrace();
+                    });
+        });
     }
+
+    private void handleQueryResult(QuerySnapshot querySnapshot) {
+        // Lógica para manejar los resultados de la consulta
+        System.out.println("Número de documentos encontrados: " + querySnapshot.size());
+        querySnapshot.forEach(document -> {
+            System.out.println("Datos: " + document.getData());
+        });
+    }
+
+//    private void cargarDatos() {
+//        db.collectionGroup("formularios")
+//                .get()
+//                .addOnCompleteListener(task -> {
+//                    if (task.isSuccessful()) {
+//                        formularios.clear();
+//                        for (QueryDocumentSnapshot document : task.getResult()) {
+//                            Formulario form = document.toObject(Formulario.class);
+//                            form.setId(document.getId());
+//                            formularios.add(form);
+//                        }
+//                        // Instanciar adaptador con null como listener
+//                        adapter = new FormularioAdapter(formularios, false, null, true); // Modo aprobados
+//                        recyclerView.setAdapter(adapter);
+//                    } else {
+//                        Toast.makeText(this, "Error al cargar datos", Toast.LENGTH_SHORT).show();
+//                    }
+//                });
+//    }
 }

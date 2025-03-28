@@ -384,9 +384,7 @@ public class PhotoSignatureFragment extends DialogFragment {
         formulario.put("deviceId", deviceId);
         formulario.put("aprobado", false);
 
-        db.collection("subestaciones")
-                .document(normalizeString(lugar).toUpperCase())
-                .collection("formularios")
+        db.collection("formularios")
                 .add(formulario)
                 .addOnSuccessListener(documentReference -> {
                     Toast.makeText(getActivity(), "Datos guardados correctamente ✅", Toast.LENGTH_SHORT).show();
@@ -399,7 +397,27 @@ public class PhotoSignatureFragment extends DialogFragment {
                 })
                 .addOnFailureListener(e -> {
                     Toast.makeText(getActivity(), "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+
                 });
+
+        /*
+            db.collection("subestaciones")
+                    .document(normalizeString(lugar).toUpperCase())
+                    .collection("formularios")
+                    .add(formulario)
+                    .addOnSuccessListener(documentReference -> {
+                        Toast.makeText(getActivity(), "Datos guardados correctamente ✅", Toast.LENGTH_SHORT).show();
+//                    Intent intent = new Intent(getActivity(), OperariosActivity.class);
+//                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+//                    startActivity(intent);
+                        Intent intent = new Intent(getActivity(), OperadorActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                        startActivity(intent);
+                    })
+                    .addOnFailureListener(e -> {
+                        Toast.makeText(getActivity(), "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    });
+            */
 
         } catch (IOException e) {
             Toast.makeText(getActivity(), "Error comprimiendo imagen: " + e.getMessage(), Toast.LENGTH_LONG).show();
