@@ -14,6 +14,7 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -116,6 +117,16 @@ public class ReporteCumplimientoFragment extends Fragment {
             }
         }
         return null;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (!esModoAprobados) {
+            cargarFormulariosPendientes();
+        }
+        formularioAdapter.restaurarSelecciones(selectedFormIds);
+        actualizarVisibilidadBotonReporte();
     }
 
     @Override
@@ -286,22 +297,22 @@ public class ReporteCumplimientoFragment extends Fragment {
     }
 
     private void cargarFormulariosPendientes() {
-        lastVisible = null;
-        isLoading = false;
-        formularios.clear();
-        formularioAdapter.notifyDataSetChanged();
-
         Query query = db.collection("formularios")
                 .whereEqualTo("aprobado", false)
                 .orderBy("fecha", Query.Direction.DESCENDING);
 
         query.get().addOnSuccessListener(querySnapshot -> {
-            if (!isAdded()) return;
-            procesarResultados(querySnapshot, "No hay formularios pendientes");
-        }).addOnFailureListener(e -> {
-            if (isAdded()) {
-                Toast.makeText(getContext(), "Error al cargar pendientes: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            formularios.clear();
+            for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                Formulario form = doc.toObject(Formulario.class);
+                if (form != null) {
+                    form.setId(doc.getId());
+                    form.setRef(doc.getReference());
+                    formularios.add(form);
+                }
             }
+            formularioAdapter.restaurarSelecciones(selectedFormIds); // Restaurar selecciones
+            formularioAdapter.notifyDataSetChanged();
         });
     }
 
@@ -567,6 +578,21 @@ public class ReporteCumplimientoFragment extends Fragment {
         });
     }
     @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putStringArrayList("selectedFormIds", new ArrayList<>(selectedFormIds));
+    }
+
+    @Override
+    public void onViewStateRestored(@Nullable Bundle savedInstanceState) {
+        super.onViewStateRestored(savedInstanceState);
+        if (savedInstanceState != null) {
+            selectedFormIds = savedInstanceState.getStringArrayList("selectedFormIds");
+            formularioAdapter.restaurarSelecciones(selectedFormIds);
+            actualizarVisibilidadBotonReporte();
+        }
+    }
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
         if (filtroDialog != null && filtroDialog.isShowing()) {
@@ -578,20 +604,17 @@ public class ReporteCumplimientoFragment extends Fragment {
             Toast.makeText(getContext(), "Seleccione al menos un formulario", Toast.LENGTH_SHORT).show();
             return;
         }
+
         GenerarReporteFragment fragment = new GenerarReporteFragment();
         Bundle args = new Bundle();
         args.putStringArrayList("formIds", new ArrayList<>(selectedFormIds));
         args.putString("dniSupervisor", dniSupervisor);
         args.putString("nombreSupervisor", nombreSupervisor);
         fragment.setArguments(args);
+
         getActivity().getSupportFragmentManager().beginTransaction()
                 .replace(R.id.fragment_container, fragment)
-                .addToBackStack(null)
+                .addToBackStack("generar_reporte") // Añadir al back stack
                 .commit();
-
-        selectedFormIds.clear();
-        formulariosSeleccionados.clear();
-        formularioAdapter.restaurarSelecciones(selectedFormIds);
-        actualizarVisibilidadBotonReporte();
     }
 }

@@ -194,10 +194,12 @@ public class GenerarReporteFragment extends Fragment {
     }
 
     private void guardarReporte(List<String> formIds) {
-
         Bitmap signature = signatureView.getSignatureBitmap();
         if (signature == null) {
-            Toast.makeText(getContext(), "La firma es obligatoria", Toast.LENGTH_SHORT).show();
+            // Verificar si el Fragment está adjunto antes de mostrar Toast
+            if (isAdded()) {
+                Toast.makeText(requireContext(), "La firma es obligatoria", Toast.LENGTH_SHORT).show();
+            }
             return;
         }
 
@@ -206,16 +208,16 @@ public class GenerarReporteFragment extends Fragment {
         signature.compress(Bitmap.CompressFormat.PNG, 100, baos);
         String firmaBase64 = Base64.encodeToString(baos.toByteArray(), Base64.DEFAULT);
 
-        // Crear objeto reporte con TODOS los campos
+        // Crear objeto reporte
         Map<String, Object> reporte = new HashMap<>();
-        reporte.put("dni_supervisor", dniSupervisor); // <-- Añadido
-        reporte.put("nombre_supervisor", nombreSupervisor); // <-- Añadido
+        reporte.put("dni_supervisor", dniSupervisor);
+        reporte.put("nombre_supervisor", nombreSupervisor);
         reporte.put("fecha", new Date());
         reporte.put("firma", firmaBase64);
         reporte.put("formularios", formIds);
-        reporte.put("estado", "FIRMADO"); // <-- Asegurar este campo
+        reporte.put("estado", "FIRMADO");
 
-        // Guardar en colección 'reportes'
+        // Guardar en Firestore
         FirebaseFirestore.getInstance().collection("reportes")
                 .add(reporte)
                 .addOnSuccessListener(documentReference -> {
@@ -223,18 +225,19 @@ public class GenerarReporteFragment extends Fragment {
                     tvMensajeAprobado.setText("Personal Aprobado");
                     tvMensajeAprobado.setTextColor(Color.GREEN);
                     tvMensajeAprobado.setVisibility(View.VISIBLE);
-                    Toast.makeText(getContext(), "Reporte guardado", Toast.LENGTH_SHORT).show();
 
-                    // Navegar al fragmento de ReporteCumplimiento
+                    // Verificar si el Fragment está adjunto antes de mostrar Toast
+                    if (isAdded()) {
+                        Toast.makeText(requireContext(), "Reporte guardado", Toast.LENGTH_SHORT).show();
+                    }
+
+                    // Navegar al fragmento anterior
                     if (getActivity() != null) {
-               getActivity().finish(); // Cierra el activity actual
-               Intent intent = new Intent(getActivity(), CompletarFormularioActivity.class);
-               intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-               intent.putExtra("dniSupervisor", dniSupervisor);
-               intent.putExtra("nombreSupervisor", nombreSupervisor);
-               startActivity(intent);
-           }
-                    // Opcional: Guardar en 'aprobados_supervisor'
+                        actualizarFormulariosAprobados();
+                        getActivity().getSupportFragmentManager().popBackStack();
+                    }
+
+                    // Guardar en 'aprobados_supervisor'
                     Map<String, Object> aprobacion = new HashMap<>();
                     aprobacion.put("dni_supervisor", dniSupervisor);
                     aprobacion.put("nombre_supervisor", nombreSupervisor);
@@ -245,16 +248,21 @@ public class GenerarReporteFragment extends Fragment {
                     FirebaseFirestore.getInstance().collection("aprobados_supervisor")
                             .add(aprobacion)
                             .addOnSuccessListener(docRef -> {
-                                Toast.makeText(getContext(), "Aprobación registrada", Toast.LENGTH_SHORT).show();
+                                // Verificar adjunto
+                                if (isAdded()) {
+                                    Toast.makeText(requireContext(), "Aprobación registrada", Toast.LENGTH_SHORT).show();
+                                }
                             })
                             .addOnFailureListener(e -> {
-                                Toast.makeText(getContext(), "Error al registrar aprobación", Toast.LENGTH_SHORT).show();
+                                if (isAdded()) {
+                                    Toast.makeText(requireContext(), "Error al registrar aprobación", Toast.LENGTH_SHORT).show();
+                                }
                             });
-
-                    actualizarFormulariosAprobados();
                 })
                 .addOnFailureListener(e -> {
-                    Toast.makeText(getContext(), "Error al guardar reporte: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    if (isAdded()) {
+                        Toast.makeText(requireContext(), "Error al guardar reporte: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
                     Log.e("Firestore", "Error", e);
                 });
     }
