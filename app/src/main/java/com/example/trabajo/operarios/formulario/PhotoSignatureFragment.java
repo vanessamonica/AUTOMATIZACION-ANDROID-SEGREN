@@ -1,6 +1,7 @@
 package com.example.trabajo.operarios.formulario;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -25,12 +26,19 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
+import com.example.trabajo.operarios.OperadorActivity;
 import com.example.trabajo.operarios.OperariosActivity;
 import com.example.trabajo.R;
+import com.example.trabajo.operarios.ViewModelOperador;
+import com.example.trabajo.operarios.model.FormularioEntity;
 import com.github.gcacace.signaturepad.views.SignaturePad;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -43,7 +51,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-public class PhotoSignatureFragment extends Fragment {
+public class PhotoSignatureFragment extends DialogFragment {
 
     private ImageView imageViewPhoto;
     private SignaturePad signaturePad;
@@ -63,8 +71,123 @@ public class PhotoSignatureFragment extends Fragment {
     // Launcher para solicitar permiso de cámara
     private ActivityResultLauncher<String> requestCameraPermissionLauncher;
 
+    private ViewModelOperador viewModelOperador;
+
     public PhotoSignatureFragment() { }
 
+
+    @NonNull
+    @Override
+    public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
+        Dialog dialog = new Dialog(requireContext());
+        dialog.setContentView(R.layout.fragment_photo_signature);
+
+        // Ajustar el tamaño del diálogo
+        dialog.getWindow().setLayout(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        );
+
+        viewModelOperador = new ViewModelProvider(requireActivity()).get(ViewModelOperador.class);
+
+        db = FirebaseFirestore.getInstance();
+
+        // Recuperar datos del Bundle
+//        Bundle bundle = getArguments();
+//        if (bundle != null) {
+//            dni = bundle.getString("dni");
+//            nombres = bundle.getString("nombres");
+//            apellidos = bundle.getString("apellidos");
+//            lugar = bundle.getString("lugar");
+//            tension = bundle.getString("tension");
+//            long fechaMillis = bundle.getLong("fecha", 0);
+//            fecha = new Date(fechaMillis);
+//            eppSeleccionados = bundle.getStringArrayList("epp");
+//        }
+
+        FormularioEntity formularioEntity =  viewModelOperador.getFormularioEntity();
+        if (formularioEntity != null) {
+            dni = formularioEntity.getDni();
+            nombres = formularioEntity.getNombres();
+            apellidos = formularioEntity.getApellidos();
+            lugar = formularioEntity.getLugar();
+            tension = formularioEntity.getTension();
+            long fechaMillis = formularioEntity.getFecha();
+            fecha = new Date(fechaMillis);
+            eppSeleccionados = formularioEntity.getEpp();
+        }
+
+        imageViewPhoto = dialog.findViewById(R.id.imageViewPhoto);
+        signaturePad = dialog.findViewById(R.id.signaturePad);
+        btnTakePhoto = dialog.findViewById(R.id.btnTakePhoto);
+        btnClearSignature = dialog.findViewById(R.id.btnClearSignature);
+        btnGuardar = dialog.findViewById(R.id.btnGuardar);
+
+        // Botón para borrar la firma
+        btnClearSignature.setOnClickListener(v -> signaturePad.clear());
+
+        // Evitar guardar el estado de estas vistas para no serializar el Bitmap
+        imageViewPhoto.setSaveEnabled(false);
+        signaturePad.setSaveEnabled(false);
+
+        // Configurar SignaturePad con fondo distintivo
+        signaturePad.setPenColor(Color.BLACK);
+        signaturePad.setBackgroundColor(Color.parseColor("#FFF3E0")); // Fondo naranja claro
+
+        // Registrar launcher para tomar foto
+        takePictureLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                (ActivityResult result) -> {
+                    if (result.getResultCode() == Activity.RESULT_OK) {
+                        // Intentamos obtener el thumbnail si está presente
+                        if (result.getData() != null && result.getData().getExtras() != null &&
+                                result.getData().getExtras().containsKey("data")) {
+                            photoBitmap = (Bitmap) result.getData().getExtras().get("data");
+                        }
+                        // Si no se obtuvo el thumbnail (usando EXTRA_OUTPUT), cargar desde el archivo
+                        if (photoBitmap == null && currentPhotoPath != null) {
+                            try {
+                                Uri photoURI = FileProvider.getUriForFile(requireContext(),
+                                        "com.example.trabajo.fileprovider", new File(currentPhotoPath));
+                                photoBitmap = MediaStore.Images.Media.getBitmap(requireActivity().getContentResolver(), photoURI);
+                                // Corregir la orientación para que se muestre tal como fue tomada
+                                photoBitmap = fixOrientation(photoBitmap, currentPhotoPath);
+                            } catch (IOException e) {
+                                e.printStackTrace();
+                                Toast.makeText(getActivity(), "Error al cargar la imagen", Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                        if (photoBitmap != null) {
+                            imageViewPhoto.setImageBitmap(photoBitmap);
+                            imageViewPhoto.setVisibility(View.VISIBLE);
+                            imageViewPhoto.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                        } else {
+                            Toast.makeText(getActivity(), "No se pudo obtener la foto", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                }
+        );
+
+        // Registrar launcher para solicitar permiso de cámara
+        requestCameraPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(),
+                granted -> {
+                    if (granted) {
+                        launchCamera();
+                    } else {
+                        Toast.makeText(getActivity(), "El permiso de cámara es obligatorio para tomar foto", Toast.LENGTH_SHORT).show();
+                    }
+                }
+        );
+
+        btnTakePhoto.setOnClickListener(v -> checkCameraPermissionAndTakePhoto());
+        btnGuardar.setOnClickListener(v -> guardarFormularioCompleto());
+
+        return  dialog;
+
+    }
+
+    /*
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_photo_signature, container, false);
@@ -151,7 +274,7 @@ public class PhotoSignatureFragment extends Fragment {
 
         return view;
     }
-
+*/
     private Bitmap fixOrientation(Bitmap bitmap, String photoPath) throws IOException {
         ExifInterface exif = new ExifInterface(photoPath);
         int orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
@@ -267,7 +390,10 @@ public class PhotoSignatureFragment extends Fragment {
                 .add(formulario)
                 .addOnSuccessListener(documentReference -> {
                     Toast.makeText(getActivity(), "Datos guardados correctamente ✅", Toast.LENGTH_SHORT).show();
-                    Intent intent = new Intent(getActivity(), OperariosActivity.class);
+//                    Intent intent = new Intent(getActivity(), OperariosActivity.class);
+//                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+//                    startActivity(intent);
+                    Intent intent = new Intent(getActivity(), OperadorActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
                     startActivity(intent);
                 })

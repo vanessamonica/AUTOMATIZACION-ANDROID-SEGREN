@@ -1,10 +1,10 @@
 package com.example.trabajo.operarios.formulario;
 
 import android.app.DatePickerDialog;
+import android.app.Dialog;
 import android.os.Bundle;
 import android.text.InputFilter;
 import android.text.Spanned;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -14,9 +14,14 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.fragment.app.Fragment;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.trabajo.R;
+import com.example.trabajo.operarios.ViewModelOperador;
+import com.example.trabajo.operarios.model.FormularioEntity;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -28,7 +33,7 @@ import java.util.Locale;
 import java.util.HashMap;
 import java.util.Map;
 
-public class FormularioFragment extends Fragment {
+public class FormularioFragment extends DialogFragment {
     private EditText etDni, etNombres, etApellidos, etFecha;
     private AutoCompleteTextView spLugar, spTension;
     private Calendar calendario;
@@ -37,6 +42,122 @@ public class FormularioFragment extends Fragment {
     // Mapa para relacionar el nombre mostrado con el ID real del documento en Firestore
     private Map<String, String> lugaresMapping = new HashMap<>();
 
+
+    private ViewModelOperador viewModelOperador;
+
+    @NonNull
+    @Override
+    public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
+        Dialog dialog = new Dialog(requireContext());
+        dialog.setContentView(R.layout.fragment_formulario);
+
+        // Ajustar el tamaño del diálogo
+        dialog.getWindow().setLayout(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        );
+
+        calendario = Calendar.getInstance();
+        db = FirebaseFirestore.getInstance();
+
+        // Inicializar vistas
+        etDni = dialog.findViewById(R.id.et_dni);
+        etNombres = dialog.findViewById(R.id.et_nombres);
+        etApellidos = dialog.findViewById(R.id.et_apellidos);
+        etFecha = dialog.findViewById(R.id.et_fecha);
+        spLugar = dialog.findViewById(R.id.sp_lugar);
+        spTension = dialog.findViewById(R.id.sp_tension);
+        Button btnSiguiente = dialog.findViewById(R.id.btn_siguiente);
+
+        // Configuración de fecha
+        etFecha.setOnClickListener(v -> mostrarDatePicker());
+
+        etDni.setFilters(new InputFilter[] {
+                new InputFilter.LengthFilter(8),
+                new InputFilter() {
+                    @Override
+                    public CharSequence filter(CharSequence source, int start, int end, Spanned dest, int dstart, int dend) {
+                        for (int i = start; i < end; i++) {
+                            if (!Character.isDigit(source.charAt(i))) {
+                                return "";
+                            }
+                        }
+                        return null;
+                    }
+                }
+        });
+
+
+        // Cargar lugares desde Firestore
+        loadLugaresFromFirestore();
+
+        // Cuando se selecciona un lugar, se obtiene el ID real desde el mapa
+        spLugar.setOnItemClickListener((parent, view1, position, id) -> {
+            String displaySelected = parent.getItemAtPosition(position).toString();
+            String lugarId = lugaresMapping.get(displaySelected);
+            actualizarTensiones(lugarId);
+        });
+        spLugar.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view1, int position, long id) {
+                String displaySelected = parent.getItemAtPosition(position).toString();
+                String lugarId = lugaresMapping.get(displaySelected);
+                actualizarTensiones(lugarId);
+            }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) { }
+        });
+
+        /*
+        btnSiguiente.setOnClickListener(v -> {
+            if (!validarCampos()) return;
+            // Recupera el display seleccionado y obtiene el ID real
+            String displayLugar = spLugar.getText().toString().trim();
+            String lugarId = lugaresMapping.get(displayLugar);
+            // Preparar el Bundle con los datos (usando el ID real para 'lugar')
+            Bundle formularioEntity = new Bundle();
+            formularioEntity.putString("dni", etDni.getText().toString().trim());
+            formularioEntity.putString("nombres", etNombres.getText().toString().trim());
+            formularioEntity.putString("apellidos", etApellidos.getText().toString().trim());
+            formularioEntity.putString("lugar", lugarId);
+            formularioEntity.putString("tension", spTension.getText().toString().trim());
+            formularioEntity.putLong("fecha", calendario.getTimeInMillis());
+
+            // Navegar al siguiente fragmento (CheckboxFragment)
+            CheckboxFragment checkboxFragment = new CheckboxFragment();
+            checkboxFragment.setArguments(formularioEntity);
+            getActivity().getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, checkboxFragment)
+                    .addToBackStack(null)
+                    .commit();
+        });
+*/
+
+        viewModelOperador = new ViewModelProvider(requireActivity()).get(ViewModelOperador.class);
+
+
+
+        btnSiguiente.setOnClickListener(v -> {
+            String displayLugar = spLugar.getText().toString().trim();
+            String lugarId = lugaresMapping.get(displayLugar);
+
+            FormularioEntity formularioEntity = new FormularioEntity();
+            formularioEntity.setDni(etDni.getText().toString().trim());
+            formularioEntity.setNombres(etNombres.getText().toString().trim());
+            formularioEntity.setApellidos(etApellidos.getText().toString().trim());
+            formularioEntity.setLugar(lugarId);
+            formularioEntity.setTension(spTension.getText().toString().trim());
+            formularioEntity.setFecha(calendario.getTimeInMillis());
+            viewModelOperador.setFormularioEntity(formularioEntity);
+
+            viewModelOperador.goFragment(new CheckboxFragment());
+        });
+
+        return dialog;
+    }
+
+
+    /*
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_formulario, container, false);
@@ -116,7 +237,7 @@ public class FormularioFragment extends Fragment {
 
         return view;
     }
-
+*/
     // Método para cargar lugares desde Firestore y transformar los nombres para visualización
     private void loadLugaresFromFirestore() {
         db.collection("lugares")

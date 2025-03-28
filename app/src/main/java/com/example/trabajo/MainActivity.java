@@ -22,6 +22,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.example.trabajo.normas.NormasActivity;
+import com.example.trabajo.operarios.OperadorActivity;
 import com.example.trabajo.operarios.OperariosActivity;
 import com.example.trabajo.supervisores.formulario.CompletarFormularioActivity;
 import com.google.android.material.textfield.TextInputEditText;
@@ -88,7 +89,8 @@ public class MainActivity extends AppCompatActivity {
                 if (selectedRole.equals("Supervisores")) {
                     mostrarDialogoLogin();
                 } else if (selectedRole.equals("Operarios")) {
-                    startActivity(new Intent(MainActivity.this, OperariosActivity.class));
+//                    startActivity(new Intent(MainActivity.this, OperariosActivity.class));
+                    startActivity(new Intent(MainActivity.this, OperadorActivity.class));
                 }
             }
 
