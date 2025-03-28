@@ -77,8 +77,8 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
         Map<String, Object> grupo = gruposAprobados.get(position);
         int numeroSecuencia = (int) grupo.get("numero_secuencia");
         String numeroFormateado = String.format(Locale.getDefault(), "%03d", numeroSecuencia);
-        holder.tvNombre.setText("Aprobación " + numeroFormateado);
-        holder.tvFecha.setText(grupo.get("fecha_aprobacion").toString());
+        holder.tvNombre.setText("Aprobación: " + numeroFormateado);
+        holder.tvFecha.setText("Fecha y hora: " + grupo.get("fecha_aprobacion").toString());
         holder.tvEstado.setText(grupo.get("estado").toString());
 
         Object formulariosObj = grupo.get("formularios");
