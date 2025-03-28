@@ -45,7 +45,6 @@ import java.util.stream.Collectors;
 public class ReporteCumplimientoFragment extends Fragment {
 
     private FirebaseFirestore db;
-    private FormularioAdapter adapter;
     private List<Formulario> formularios = new ArrayList<>();
     private List<String> selectedFormIds = new ArrayList<>();
     private Map<String, Formulario> formulariosSeleccionados = new HashMap<>();
@@ -95,7 +94,7 @@ public class ReporteCumplimientoFragment extends Fragment {
 
                 @Override
                 public boolean isFormularioSelected(String formId) {
-                    return formId != null && selectedFormIds.contains(formId);
+                    return selectedFormIds.contains(formId);
                 }
             };
 
@@ -252,6 +251,7 @@ public class ReporteCumplimientoFragment extends Fragment {
         formularioAdapter.setMostrarCheckboxes(true);
 
         resaltarBotonActivo(btnPendientes);
+        formularioAdapter.restaurarSelecciones(selectedFormIds);
         actualizarVisibilidadBotonReporte();
     }
 
@@ -262,16 +262,16 @@ public class ReporteCumplimientoFragment extends Fragment {
         btnAprobados.setTextColor(botonActivo == btnAprobados ? colorActivo : colorInactivo);
     }
     private void actualizarAdapter() {
-        adapter.setMostrarCheckboxes(true);
-        adapter.setEsModoAprobados(false);
-        adapter.notifyDataSetChanged();
+        formularioAdapter.setMostrarCheckboxes(true);
+        formularioAdapter.setEsModoAprobados(false);
+        formularioAdapter.notifyDataSetChanged();
     }
     private void cargarFormulariosAprobados() {
         lastVisible = null;
         formularios.clear();
-        adapter.notifyDataSetChanged();
+        formularioAdapter.notifyDataSetChanged();
 
-        db.collectionGroup("formularios")
+        db.collection("formularios")
                 .whereEqualTo("aprobado", true)
                 .orderBy("fecha", Query.Direction.ASCENDING)
                 .get()
@@ -291,7 +291,7 @@ public class ReporteCumplimientoFragment extends Fragment {
         formularios.clear();
         formularioAdapter.notifyDataSetChanged();
 
-        Query query = db.collectionGroup("formularios")
+        Query query = db.collection("formularios")
                 .whereEqualTo("aprobado", false)
                 .orderBy("fecha", Query.Direction.DESCENDING);
 
@@ -310,7 +310,7 @@ public class ReporteCumplimientoFragment extends Fragment {
         isLoading = true;
 
         // Usar la misma referencia de Firestore para ambos modos
-        Query nextQuery = db.collectionGroup("formularios")
+        Query nextQuery = db.collection("formularios")
                 .whereEqualTo("aprobado", esModoAprobados) // Simplificado
                 .orderBy("fecha", Query.Direction.DESCENDING)
                 .startAfter(lastVisible);
@@ -320,7 +320,7 @@ public class ReporteCumplimientoFragment extends Fragment {
             if (!querySnapshot.isEmpty()) {
                 lastVisible = querySnapshot.getDocuments().get(querySnapshot.size() - 1);
                 formularios.addAll(querySnapshot.toObjects(Formulario.class));
-                adapter.notifyDataSetChanged();
+                formularioAdapter.notifyDataSetChanged();
             }
         }).addOnFailureListener(e -> {
             isLoading = false;
@@ -335,11 +335,12 @@ public class ReporteCumplimientoFragment extends Fragment {
         for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
             Formulario form = doc.toObject(Formulario.class);
             if (form != null) {
-                form.setId(doc.getReference().getPath());
+                form.setId(doc.getId()); // Solo el ID, no doc.getReference().getPath()
                 form.setRef(doc.getReference());
                 formularios.add(form);
             }
         }
+        formularioAdapter.restaurarSelecciones(selectedFormIds);
         if (esModoAprobados) {
             aprobacionAdapter.notifyDataSetChanged();
         } else {
@@ -490,9 +491,9 @@ public class ReporteCumplimientoFragment extends Fragment {
         // Resetear estado de paginación
         lastVisible = null;
         formularios.clear();
-        adapter.notifyDataSetChanged();
+        formularioAdapter.notifyDataSetChanged();
 
-        db.collectionGroup("formularios")
+        db.collection("formularios")
                 .whereEqualTo("aprobado", false)
                 .orderBy("fecha", Query.Direction.DESCENDING)
                 .get()
@@ -515,7 +516,7 @@ public class ReporteCumplimientoFragment extends Fragment {
     }
 
     private void cargarFormularios(String subestacion, String tension, String fecha) {
-        Query query = db.collectionGroup("formularios")
+        Query query = db.collection("formularios")
                 .whereEqualTo("aprobado", false);
         if (subestacion != null) {
             query = query.whereEqualTo("lugar", lugaresMapping.get(subestacion));
@@ -547,11 +548,15 @@ public class ReporteCumplimientoFragment extends Fragment {
             formularios.clear();
             for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
                 Formulario form = doc.toObject(Formulario.class);
-                form.setId(doc.getReference().getPath());
-                form.setRef(doc.getReference());
-                formularios.add(form);
+                if (form != null) {
+                    form.setId(doc.getId()); // <--- Usar doc.getId() en lugar de getReference().getPath()
+                    form.setRef(doc.getReference());
+                    formularios.add(form);
+                }
             }
-            adapter.notifyDataSetChanged();
+            formularioAdapter.restaurarSelecciones(selectedFormIds); // <--- Restaurar ANTES de notificar
+            formularioAdapter.notifyDataSetChanged();
+
             if (formularios.isEmpty() && isAdded()) {
                 Toast.makeText(getContext(), "No hay formularios pendientes", Toast.LENGTH_SHORT).show();
             }
@@ -583,5 +588,10 @@ public class ReporteCumplimientoFragment extends Fragment {
                 .replace(R.id.fragment_container, fragment)
                 .addToBackStack(null)
                 .commit();
+
+        selectedFormIds.clear();
+        formulariosSeleccionados.clear();
+        formularioAdapter.restaurarSelecciones(selectedFormIds);
+        actualizarVisibilidadBotonReporte();
     }
 }

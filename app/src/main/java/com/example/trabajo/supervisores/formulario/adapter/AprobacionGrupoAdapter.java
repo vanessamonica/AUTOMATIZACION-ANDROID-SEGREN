@@ -36,6 +36,7 @@ import com.example.trabajo.Formulario;
 import com.example.trabajo.R;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -121,8 +122,10 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
         List<Task<DocumentSnapshot>> tasks = new ArrayList<>();
         List<Formulario> formularios = new ArrayList<>();
 
-        for (String path : formulariosPaths) {
-            tasks.add(db.document(path).get());
+        for (String idFormulario : formulariosPaths) {
+            // Agregar la colección "formularios" al ID del documento
+            DocumentReference docRef = db.collection("formularios").document(idFormulario);
+            tasks.add(docRef.get());
         }
 
         Tasks.whenAllSuccess(tasks).addOnSuccessListener(results -> {
@@ -134,7 +137,6 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
                     formularios.add(form);
                 }
             }
-            // Mostrar en RecyclerView anidado
             FormularioAprobadoAdapter detalleAdapter = new FormularioAprobadoAdapter(formularios);
             holder.recyclerDetalle.setAdapter(detalleAdapter);
             holder.recyclerDetalle.setVisibility(View.VISIBLE);

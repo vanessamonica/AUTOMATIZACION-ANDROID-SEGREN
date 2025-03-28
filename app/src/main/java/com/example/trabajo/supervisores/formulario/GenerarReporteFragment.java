@@ -129,9 +129,19 @@ public class GenerarReporteFragment extends Fragment {
             Toast.makeText(getContext(), "No hay formularios aprobados", Toast.LENGTH_SHORT).show();
             return;
         }
+        List<String> idsLimpios = new ArrayList<>();
+        for (String id : formIds) {
+            if (id.contains("/")) {
+                String[] partes = id.split("/");
+                idsLimpios.add(partes[1]); // Extraer solo el ID del documento
+            } else {
+                idsLimpios.add(id);
+            }
+        }
+
         FirebaseFirestore db = FirebaseFirestore.getInstance();
-        db.collectionGroup("formularios")
-                .whereIn(FieldPath.documentId(), formIds)
+        db.collection("formularios")
+                .whereIn(FieldPath.documentId(), idsLimpios)
                 .get()
                 .addOnSuccessListener(querySnapshot -> {
                     aprobadosList.clear();

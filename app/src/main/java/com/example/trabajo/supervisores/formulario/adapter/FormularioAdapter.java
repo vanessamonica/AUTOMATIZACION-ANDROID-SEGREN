@@ -20,9 +20,11 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.trabajo.Formulario;
 import com.example.trabajo.R;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.FormularioViewHolder> {
+    private List<String> selectedIds;
     private List<Formulario> formularios;
     private boolean showCheckbox;
     private OnFormularioSelectListener selectListener;
@@ -51,7 +53,14 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
         this.showCheckbox = showCheckbox;
         this.selectListener = selectListener;
         this.esModoAprobados = esModoAprobados;
+        this.selectedIds = new ArrayList<>();
 
+    }
+
+    public void restaurarSelecciones(List<String> selecciones) {
+        this.selectedIds.clear();
+        this.selectedIds.addAll(selecciones);
+        notifyDataSetChanged();
     }
 
     @NonNull
@@ -68,7 +77,7 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
         holder.ivFirma.setVisibility(View.GONE); // Siempre ocultar imagen de firma
         holder.tvNombre.setText(form.getNombres() + " " + form.getApellidos());
         holder.tvDni.setText("DNI: " + form.getDni());
-
+        holder.checkBox.setChecked(selectedIds.contains(form.getId()));
         // Configuración de fecha
         if (form.getFecha() != null) {
             String fechaStr = DateFormat.format("EEEE, d 'de' MMMM 'de' yyyy", form.getFecha()).toString();
