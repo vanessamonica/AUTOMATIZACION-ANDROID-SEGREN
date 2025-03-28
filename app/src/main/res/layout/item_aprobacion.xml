@@ -11,19 +11,6 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="16dp">
-
-        <!-- Botón Volver (se muestra cuando se presiona detalle) -->
-        <Button
-            android:id="@+id/btnVolver"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Volver"
-            android:layout_gravity="start"
-            android:layout_marginTop="8dp"
-            android:visibility="gone"
-            android:background="@color/soft_blue"
-            android:textColor="@android:color/white"/>
-
         <!-- Información principal -->
         <TextView
             android:id="@+id/tvNombre"
@@ -54,6 +41,16 @@
             android:orientation="horizontal"
             android:layout_marginTop="8dp">
 
+            <Button
+                android:id="@+id/btnVolver"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Volver"
+                android:layout_gravity="start"
+                android:layout_marginTop="8dp"
+                android:visibility="gone"
+                android:background="@color/soft_blue"
+                android:textColor="@android:color/white"/>
             <Button
                 android:id="@+id/btnDetalle"
                 android:layout_width="0dp"
