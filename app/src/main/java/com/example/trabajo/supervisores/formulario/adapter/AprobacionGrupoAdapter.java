@@ -93,7 +93,7 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
             finalFormularios = new ArrayList<>(); // Caso por defecto
         }
 
-        holder.tvCantidad.setText("Formularios aprobados: " + finalFormularios.size());
+        holder.tvCantidad.setText("Nº Formularios: " + finalFormularios.size());
 
         holder.btnDetalle.setOnClickListener(v -> {
             if (holder.recyclerDetalle.getVisibility() == View.VISIBLE) {
