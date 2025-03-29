@@ -54,6 +54,7 @@
         android:backgroundTint="@color/primary_color"
         android:textColor="@android:color/white"
         android:textAllCaps="false"
+        android:padding="16dp"
         android:elevation="0dp"/>
 
 </LinearLayout>

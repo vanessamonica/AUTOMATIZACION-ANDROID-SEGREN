@@ -1,26 +1,18 @@
-package com.example.trabajo.supervisores.formulario.adapter;
+package com.example.trabajo.supervisores.adapters;
 
 import android.content.Context;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Color;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 import android.widget.ToggleButton;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.FileProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.trabajo.Formulario;
+import com.example.trabajo.FormularioModelo;
 import com.example.trabajo.R;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
@@ -28,11 +20,8 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -93,7 +82,7 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
 
     private void cargarDetallesFormularios(List<String> formulariosPaths, ViewHolder holder) {
         List<Task<DocumentSnapshot>> tasks = new ArrayList<>();
-        List<Formulario> formularios = new ArrayList<>();
+        List<FormularioModelo> formularioModelos = new ArrayList<>();
 
         for (String idFormulario : formulariosPaths) {
             DocumentReference docRef = db.collection("formularios").document(idFormulario);
@@ -103,13 +92,13 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
         Tasks.whenAllSuccess(tasks).addOnSuccessListener(results -> {
             for (Object result : results) {
                 DocumentSnapshot doc = (DocumentSnapshot) result;
-                Formulario form = doc.toObject(Formulario.class);
+                FormularioModelo form = doc.toObject(FormularioModelo.class);
                 if (form != null) {
                     form.setId(doc.getId());
-                    formularios.add(form);
+                    formularioModelos.add(form);
                 }
             }
-            FormularioAprobadoAdapter detalleAdapter = new FormularioAprobadoAdapter(formularios);
+            FormularioAprobadoAdapter detalleAdapter = new FormularioAprobadoAdapter(formularioModelos);
             holder.recyclerDetalle.setAdapter(detalleAdapter);
             holder.recyclerDetalle.setVisibility(View.VISIBLE);
         });

@@ -63,22 +63,10 @@
             </intent-filter>
         </activity> <!-- Otras actividades -->
         <activity
-            android:name=".operarios.OperariosActivity"
-            android:exported="false" />
-        <activity
-            android:name=".operarios.historicos.HistoricosActivity"
-            android:exported="false" />
-        <activity
-            android:name=".operarios.FormularioHostActivity"
-            android:exported="false" />
-        <activity
-            android:name=".operarios.historicos.HistoricosSubActivity"
-            android:exported="false" />
-        <activity
             android:name=".normas.NormasActivity"
             android:label="Normativas" />
         <activity
-            android:name=".supervisores.formulario.CompletarFormularioActivity"
+            android:name=".supervisores.SupervisorActivity"
             android:exported="false" />
     </application>
 

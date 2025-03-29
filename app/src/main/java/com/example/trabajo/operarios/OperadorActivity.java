@@ -12,11 +12,10 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.trabajo.Formulario;
+import com.example.trabajo.FormularioModelo;
 import com.example.trabajo.R;
 import com.example.trabajo.operarios.formulario.FormularioFragment;
-import com.example.trabajo.operarios.historicos.HistoricosActivity;
-import com.example.trabajo.supervisores.formulario.adapter.FormularioAdapter;
+import com.example.trabajo.supervisores.adapters.FormularioAdapter;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
@@ -24,7 +23,6 @@ import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -33,7 +31,7 @@ public class OperadorActivity extends AppCompatActivity {
     private RecyclerView recyclerView;
     private FormularioAdapter adapter;
     private FirebaseFirestore db;
-    private List<Formulario> formularios = new ArrayList<>();
+    private List<FormularioModelo> formularioModelos = new ArrayList<>();
     private ViewModelOperador viewModelOperador;
 
     @Override
@@ -76,18 +74,19 @@ public class OperadorActivity extends AppCompatActivity {
     private void cargarDatos() {
         ExecutorService executorService = Executors.newSingleThreadExecutor();
         executorService.execute(() -> {
-            db.collectionGroup("formularios")
+            //db.collectionGroup("formularios")
+            db.collection("formularios")
                     .orderBy("fechaCreacion", Query.Direction.DESCENDING) // Ordenar por fecha descendente
                     .get()
                     .addOnCompleteListener(task -> {
                         if (task.isSuccessful()) {
-                            formularios.clear();
+                            formularioModelos.clear();
                             for (QueryDocumentSnapshot document : task.getResult()) {
-                                Formulario form = document.toObject(Formulario.class);
+                                FormularioModelo form = document.toObject(FormularioModelo.class);
                                 form.setId(document.getId());
-                                formularios.add(form);
+                                formularioModelos.add(form);
                             }
-                            adapter = new FormularioAdapter(formularios, false, null, true);
+                            adapter = new FormularioAdapter(formularioModelos, false, null, true);
                             recyclerView.setAdapter(adapter);
                         } else {
                             Toast.makeText(this, "Error al cargar datos", Toast.LENGTH_SHORT).show();

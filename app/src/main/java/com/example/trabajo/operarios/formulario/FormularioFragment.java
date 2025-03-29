@@ -21,7 +21,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.trabajo.R;
 import com.example.trabajo.operarios.ViewModelOperador;
-import com.example.trabajo.operarios.model.FormularioEntity;
+import com.example.trabajo.operarios.modelos.FormularioModelo;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -138,17 +138,18 @@ public class FormularioFragment extends DialogFragment {
 
 
         btnSiguiente.setOnClickListener(v -> {
+            if (!validarCampos()) return;
             String displayLugar = spLugar.getText().toString().trim();
             String lugarId = lugaresMapping.get(displayLugar);
 
-            FormularioEntity formularioEntity = new FormularioEntity();
-            formularioEntity.setDni(etDni.getText().toString().trim());
-            formularioEntity.setNombres(etNombres.getText().toString().trim());
-            formularioEntity.setApellidos(etApellidos.getText().toString().trim());
-            formularioEntity.setLugar(lugarId);
-            formularioEntity.setTension(spTension.getText().toString().trim());
-            formularioEntity.setFecha(calendario.getTimeInMillis());
-            viewModelOperador.setFormularioEntity(formularioEntity);
+            FormularioModelo formularioModelo = new FormularioModelo();
+            formularioModelo.setDni(etDni.getText().toString().trim());
+            formularioModelo.setNombres(etNombres.getText().toString().trim());
+            formularioModelo.setApellidos(etApellidos.getText().toString().trim());
+            formularioModelo.setLugar(lugarId);
+            formularioModelo.setTension(spTension.getText().toString().trim());
+            formularioModelo.setFecha(calendario.getTimeInMillis());
+            viewModelOperador.setFormularioEntity(formularioModelo);
 
             viewModelOperador.goFragment(new CheckboxFragment());
         });

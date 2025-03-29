@@ -5,14 +5,14 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.example.trabajo.operarios.model.FormularioEntity;
+import com.example.trabajo.operarios.modelos.FormularioModelo;
 
 public class ViewModelOperador extends ViewModel {
 
     // LiveData para observar cambios
     private final MutableLiveData<DialogFragment> _nextFragment = new MutableLiveData<>();
 //    private final MutableLiveData<FormularioEntity> _formularioEntity = new MutableLiveData<>();
-    private FormularioEntity _formularioEntity;
+    private FormularioModelo _formularioModelo;
 
     // Método para disparar un evento
     public void goFragment(DialogFragment dialogFragment) {
@@ -24,12 +24,12 @@ public class ViewModelOperador extends ViewModel {
         return _nextFragment;
     }
 
-    public void setFormularioEntity(FormularioEntity formularioEntity) {
-        this._formularioEntity=formularioEntity;
+    public void setFormularioEntity(FormularioModelo formularioModelo) {
+        this._formularioModelo = formularioModelo;
     }
 
-    public FormularioEntity getFormularioEntity() {
-        return _formularioEntity;
+    public FormularioModelo getFormularioEntity() {
+        return _formularioModelo;
     }
 
 }

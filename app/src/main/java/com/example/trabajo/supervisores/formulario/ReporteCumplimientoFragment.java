@@ -20,15 +20,14 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.trabajo.Formulario;
+import com.example.trabajo.FormularioModelo;
 import com.example.trabajo.R;
-import com.example.trabajo.supervisores.formulario.adapter.AprobacionGrupoAdapter;
-import com.example.trabajo.supervisores.formulario.adapter.FormularioAdapter;
+import com.example.trabajo.supervisores.adapters.AprobacionGrupoAdapter;
+import com.example.trabajo.supervisores.adapters.FormularioAdapter;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
-import com.google.firebase.firestore.QuerySnapshot;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -46,9 +45,9 @@ import java.util.stream.Collectors;
 public class ReporteCumplimientoFragment extends Fragment {
 
     private FirebaseFirestore db;
-    private List<Formulario> formularios = new ArrayList<>();
+    private List<FormularioModelo> formularioModelos = new ArrayList<>();
     private List<String> selectedFormIds = new ArrayList<>();
-    private Map<String, Formulario> formulariosSeleccionados = new HashMap<>();
+    private Map<String, FormularioModelo> formulariosSeleccionados = new HashMap<>();
     private Map<String, String> lugaresMapping = new HashMap<>();
 
     // Views
@@ -79,7 +78,7 @@ public class ReporteCumplimientoFragment extends Fragment {
                         if (!selectedFormIds.contains(formId)) {
                             selectedFormIds.add(formId);
                         }
-                        Formulario form = findFormularioById(formId);
+                        FormularioModelo form = findFormularioById(formId);
                         if (form != null) {
                             formulariosSeleccionados.put(formId, form);
                         }
@@ -105,10 +104,10 @@ public class ReporteCumplimientoFragment extends Fragment {
             );
         }
     }
-    private Formulario findFormularioById(String id) {
+    private FormularioModelo findFormularioById(String id) {
         if (id == null) return null; // Añadir validación de null
 
-        for (Formulario form : formularios) {
+        for (FormularioModelo form : formularioModelos) {
             if (form != null && form.getId() != null && form.getId().equals(id)) {
                 return form;
             }
@@ -160,7 +159,7 @@ public class ReporteCumplimientoFragment extends Fragment {
 
     private void configurarRecyclerView() {
         // Inicialmente en pendientes: se muestran datos completos (checkbox activado)
-        formularioAdapter = new FormularioAdapter(formularios, true, selectListener, false);
+        formularioAdapter = new FormularioAdapter(formularioModelos, true, selectListener, false);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerView.setAdapter(formularioAdapter);
 
@@ -198,7 +197,7 @@ public class ReporteCumplimientoFragment extends Fragment {
 
         // Inicializar el adapter si es necesario
         if (formularioAdapter == null) {
-            formularioAdapter = new FormularioAdapter(formularios, true, selectListener, false);
+            formularioAdapter = new FormularioAdapter(formularioModelos, true, selectListener, false);
         }
     }
 
@@ -276,13 +275,13 @@ public class ReporteCumplimientoFragment extends Fragment {
                 .orderBy("fechaCreacion", Query.Direction.DESCENDING);
 
         query.get().addOnSuccessListener(querySnapshot -> {
-            formularios.clear();
+            formularioModelos.clear();
             for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-                Formulario form = doc.toObject(Formulario.class);
+                FormularioModelo form = doc.toObject(FormularioModelo.class);
                 if (form != null) {
                     form.setId(doc.getId());
                     form.setRef(doc.getReference());
-                    formularios.add(form);
+                    formularioModelos.add(form);
                 }
             }
             formularioAdapter.restaurarSelecciones(selectedFormIds); // Restaurar selecciones
@@ -461,19 +460,19 @@ public class ReporteCumplimientoFragment extends Fragment {
         }
         query.get().addOnSuccessListener(querySnapshot -> {
             if (!isAdded()) return;
-            formularios.clear();
+            formularioModelos.clear();
             for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-                Formulario form = doc.toObject(Formulario.class);
+                FormularioModelo form = doc.toObject(FormularioModelo.class);
                 if (form != null) {
                     form.setId(doc.getId()); // <--- Usar doc.getId() en lugar de getReference().getPath()
                     form.setRef(doc.getReference());
-                    formularios.add(form);
+                    formularioModelos.add(form);
                 }
             }
             formularioAdapter.restaurarSelecciones(selectedFormIds); // <--- Restaurar ANTES de notificar
             formularioAdapter.notifyDataSetChanged();
 
-            if (formularios.isEmpty() && isAdded()) {
+            if (formularioModelos.isEmpty() && isAdded()) {
                 Toast.makeText(getContext(), "No hay formularios pendientes", Toast.LENGTH_SHORT).show();
             }
         }).addOnFailureListener(e -> {

@@ -1,4 +1,4 @@
-package com.example.trabajo.supervisores.formulario;
+package com.example.trabajo.supervisores;
 
 import android.os.Bundle;
 import android.util.Log;
@@ -6,8 +6,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.example.trabajo.R;
+import com.example.trabajo.supervisores.formulario.AprobadoFragment;
+import com.example.trabajo.supervisores.formulario.ReporteCumplimientoFragment;
 
-public class CompletarFormularioActivity extends AppCompatActivity {
+public class SupervisorActivity extends AppCompatActivity {
     private String dniSupervisor;
     private String nombreSupervisor;
 
@@ -36,15 +38,26 @@ public class CompletarFormularioActivity extends AppCompatActivity {
             return;
         }
 
+//        Bundle args = new Bundle();
+//        args.putString("dniSupervisor", dniSupervisor);
+//        args.putString("nombreSupervisor", nombreSupervisor);
+//
+//        ReporteCumplimientoFragment fragment = new ReporteCumplimientoFragment();
+//        fragment.setArguments(args);
+//
+//        FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+//        transaction.replace(R.id.fragment_container, fragment);
+//        transaction.commit();
         Bundle args = new Bundle();
         args.putString("dniSupervisor", dniSupervisor);
         args.putString("nombreSupervisor", nombreSupervisor);
 
-        ReporteCumplimientoFragment fragment = new ReporteCumplimientoFragment();
+        AprobadoFragment fragment = new AprobadoFragment();
         fragment.setArguments(args);
 
         FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
         transaction.replace(R.id.fragment_container, fragment);
         transaction.commit();
+
     }
 }

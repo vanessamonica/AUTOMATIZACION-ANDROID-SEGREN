@@ -24,7 +24,7 @@
                 android:bottomLeftRadius="0dp"
                 android:topRightRadius="15dp"
                 android:bottomRightRadius="15dp" />
-            <solid android:color="#7583D3" /> <!-- Color azul en estado normal -->
+            <solid android:color="@color/primary_color" /> <!-- Color azul en estado normal -->
 <!--            <stroke
                 android:width="2dp"
                 android:color="#000000" />-->

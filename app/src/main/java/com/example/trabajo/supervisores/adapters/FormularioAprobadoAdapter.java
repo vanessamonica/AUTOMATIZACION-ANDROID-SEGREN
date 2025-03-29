@@ -1,4 +1,4 @@
-package com.example.trabajo.supervisores.formulario.adapter;
+package com.example.trabajo.supervisores.adapters;
 
 import android.graphics.Color;
 import android.view.LayoutInflater;
@@ -9,7 +9,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.trabajo.Formulario;
+import com.example.trabajo.FormularioModelo;
 import com.example.trabajo.R;
 
 import java.text.SimpleDateFormat;
@@ -18,10 +18,10 @@ import java.util.List;
 import java.util.Locale;
 
 public class FormularioAprobadoAdapter extends RecyclerView.Adapter<FormularioAprobadoAdapter.ViewHolder> {
-    private List<Formulario> formularios;
+    private List<FormularioModelo> formularioModelos;
 
-    public FormularioAprobadoAdapter(List<Formulario> formularios) {
-        this.formularios = formularios;
+    public FormularioAprobadoAdapter(List<FormularioModelo> formularioModelos) {
+        this.formularioModelos = formularioModelos;
     }
 
     @NonNull
@@ -33,7 +33,7 @@ public class FormularioAprobadoAdapter extends RecyclerView.Adapter<FormularioAp
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Formulario form = formularios.get(position);
+        FormularioModelo form = formularioModelos.get(position);
 
         holder.tvNombre.setText(form.getNombres() + " " + form.getApellidos());
         holder.tvTension.setText("Tensión: " + form.getTension());
@@ -67,6 +67,6 @@ public class FormularioAprobadoAdapter extends RecyclerView.Adapter<FormularioAp
 
     @Override
     public int getItemCount() {
-        return formularios.size();
+        return formularioModelos.size();
     }
 }

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -20,75 +19,77 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <ScrollView
+
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fillViewport="true">
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <!-- Personal Aprobado -->
+            <TextView
+                android:id="@+id/tvEstado"
+                style="@style/TextAppearance.MaterialComponents.Headline5"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="24dp">
+                android:layout_marginStart="8dp"
+                android:text="Formularios:"
+                android:textStyle="bold" />
 
-                <!-- Personal Aprobado -->
-                <TextView
-                    android:id="@+id/tvEstado"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="Personal Aprobado:"
-                    android:textStyle="bold"
-                    style="@style/TextAppearance.MaterialComponents.Headline5"
-                    android:textColor="@color/primaryDark"/>
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="360dp"
+                android:fillViewport="true">
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/recyclerAprobados"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:padding="8dp"/>
+                    android:padding="8dp" />
+            </ScrollView>
+            <!-- Mensaje Aprobación -->
+            <TextView
+                android:id="@+id/tvMensajeAprobado"
+                style="@style/TextAppearance.MaterialComponents.Headline6"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:visibility="gone" />
 
-                <!-- Mensaje Aprobación -->
-                <TextView
-                    android:id="@+id/tvMensajeAprobado"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:visibility="gone"
-                    style="@style/TextAppearance.MaterialComponents.Headline6"
-                    android:textColor="@color/secondaryText"/>
+            <!-- Firma Supervisor -->
+            <TextView
+                style="@style/TextAppearance.MaterialComponents.Headline5"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:text="Firma:" />
 
-                <!-- Firma Supervisor -->
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Firma del Supervisor:"
-                    android:layout_marginTop="32dp"
-                    style="@style/TextAppearance.MaterialComponents.Headline5"
-                    android:textColor="@color/primaryDark"/>
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
                 <com.github.gcacace.signaturepad.views.SignaturePad
                     android:id="@+id/signatureView"
                     android:layout_width="match_parent"
                     android:layout_height="220dp"
-                    android:layout_marginTop="16dp"
                     android:background="#EAEBEC"
-                    app:penColor="@color/primaryDark"
-                    app:minWidth="3dp"/>
+                    android:scaleType="centerCrop"
+                    app:minWidth="3dp" />
 
-                <Button
+                <ImageButton
                     android:id="@+id/btnBorrarFirma"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="end"
-                    android:layout_marginTop="16dp"
-                    android:text="Borrar Firma"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                    android:textColor="@color/primary_color"/>
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginEnd="4dp"
+                    android:contentDescription="TODO"
+                    android:src="@drawable/baseline_cleaning_services_24"
+                    android:text="Borrar Firma" />
+            </FrameLayout>
+        </LinearLayout>
 
-            </LinearLayout>
-        </ScrollView>
     </androidx.cardview.widget.CardView>
 
     <!-- Botones Fijos Inferiores -->
@@ -96,23 +97,22 @@
         android:id="@+id/bottomButtons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="16dp"
         android:background="@android:color/white"
         android:elevation="8dp"
+        android:orientation="horizontal"
+        android:padding="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
         <Button
             android:id="@+id/btnGuardarReporte"
+            style="@style/Widget.MaterialComponents.Button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Aprobar"
-            style="@style/Widget.MaterialComponents.Button"
-            android:backgroundTint="@color/primaryDark"
-            android:textColor="@android:color/white"/>
+            android:textColor="@android:color/white" />
 
     </LinearLayout>
 

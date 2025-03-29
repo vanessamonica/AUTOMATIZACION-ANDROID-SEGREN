@@ -4,9 +4,13 @@
     <string name="photo_desc">Tomar foto</string>
     <string name="prompt_estacion">Seleccione la estación</string>
     <string name="prompt_tension">Seleccione el nivel de tensión</string>
+    <string name="equipo_de_proteccion_personal">EQUIPO DE PROTECCION PERSONAL</string>
+    <string name="informacion_basica">INFORMACION BASICA</string>
     <string-array name="roles_array">
         <item>--Seleccione--</item>
         <item>Supervisor</item>
         <item>Operador</item>
     </string-array>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

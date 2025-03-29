@@ -1,6 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
+    <!-- Color principal -->
+    <color name="primary">#2F6CA0</color>
+
+    <!-- Variantes más oscuras -->
+    <color name="primary_color">#244F78</color>
+    <color name="primary_dark">#1A3753</color>
+
+    <!-- Variantes más claras -->
+    <color name="primaryLight">#5392C6</color>
+    <color name="primaryLighter">#A3CDE7</color>
+
+    <!-- Tonos neutros basados en el color principal -->
+    <color name="primaryNeutralDark">#526B7D</color>
+    <color name="primaryNeutralLight">#C4DCE4</color>
+
+    <!-- Colores complementarios -->
+    <color name="complementary">#A06C2F</color>
+    <color name="complementaryLight">#C69353</color>
+    <color name="complementaryDark">#784F24</color>
+
+    <!-- Colores adicionales -->
+    <color name="accent_color">#FFB74D</color> <!-- Un color de contraste para destacar -->
+    <color name="background">#FFFFFF</color> <!-- Fondo blanco -->
+    <color name="onPrimary">#FFFFFF</color> <!-- Texto o íconos que van sobre primary -->
+    <color name="error">#B00020</color> <!-- Color para errores -->
+    <color name="white">#FFFFFFFF</color>
+    <color name="divider">#BDBDBD</color>
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    <color name="verde_aprobado">#4CAF50</color>
+    <color name="rojo_rechazado">#F44336</color>
+<!--    <color name="black">#FF000000</color>
     <color name="soft_blue">#E3F2FD</color>
     <color name="white">#FFFFFFFF</color>
     <color name="gray">#FF000000</color>
@@ -21,7 +52,32 @@
     <color name="rojo_rechazado">#F44336</color>
     <color name="colorPrimary">#2196F3</color>
     <color name="green_500">#4CAF50</color>
-    <color name="color_primary">#0F1C2E</color>  <!-- Azul oscuro -->
-    <color name="color_secondary">#F16522</color> <!-- Naranja -->
-    <color name="table_header_bg">#F5F5F5</color> <!-- Gris claro -->
+    <color name="color_primary">#0F1C2E</color>
+    <color name="color_secondary">#F16522</color>
+    <color name="table_header_bg">#F5F5F5</color> -->
+
+<!--    <color name="black">#FF000000</color>
+    <color name="soft_blue">#E3F2FD</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="gray">#FF000000</color>
+    <color name="primary_color">#7583D3</color>
+    <color name="primary_dark">#1E2833</color>
+    <color name="aqua">#008577</color>
+    <color name="background">#F5F5F5</color>
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    <color name="divider">#BDBDBD</color>
+    <color name="error_color">#D32F2F</color>
+    <color name="accent_color">#008577</color>
+    <color name="primaryDark">#1976D2</color>
+    <color name="secondaryColor">#FF6D00</color>
+    <color name="secondaryText">#757575</color>
+    <color name="gray_light">#EAEBEC</color>
+    <color name="verde_aprobado">#4CAF50</color>
+    <color name="rojo_rechazado">#F44336</color>
+    <color name="colorPrimary">#2196F3</color>
+    <color name="green_500">#4CAF50</color>
+    <color name="color_primary">#0F1C2E</color>
+    <color name="color_secondary">#F16522</color>
+    <color name="table_header_bg">#F5F5F5</color> -->
 </resources>

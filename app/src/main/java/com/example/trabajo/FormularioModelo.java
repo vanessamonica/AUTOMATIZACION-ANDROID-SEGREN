@@ -5,7 +5,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-public class Formulario {
+public class FormularioModelo {
     private String id;
     private String dni;
     private String nombres;
@@ -28,7 +28,7 @@ public class Formulario {
     private Date fechaAprobacion;
 
     // Constructor vacío (requerido para Firebase)
-    public Formulario() { }
+    public FormularioModelo() { }
 
     // Getters y setters
     public Date getFechaSeleccionada() { return fechaSeleccionada; }

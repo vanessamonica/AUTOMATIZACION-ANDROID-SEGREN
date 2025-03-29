@@ -1,8 +1,8 @@
-package com.example.trabajo.operarios.model;
+package com.example.trabajo.operarios.modelos;
 
 import java.util.ArrayList;
 
-public class FormularioEntity {
+public class FormularioModelo {
     private String dni;
     private String nombres;
     private String apellidos;

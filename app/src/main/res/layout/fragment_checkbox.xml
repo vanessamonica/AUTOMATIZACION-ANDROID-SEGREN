@@ -1,102 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#f0f0f0">
 
     <!-- CardView contenedor -->
-<!--    <androidx.cardview.widget.CardView
-        android:id="@+id/cardContainer"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_margin="16dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="8dp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">-->
+    <!--    <androidx.cardview.widget.CardView
+            android:id="@+id/cardContainer"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="16dp"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="8dp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">-->
 
-        <!-- Layout interno con ConstraintLayout para fijar el botón inferior -->
-        <androidx.constraintlayout.widget.ConstraintLayout
+    <!-- Layout interno con ConstraintLayout para fijar el botón inferior -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="16dp">
+
+        <!-- Título principal -->
+        <TextView
+            android:id="@+id/tvDatos"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:text="@string/equipo_de_proteccion_personal"
+            android:textColor="@color/primary_color"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/imagenEpp"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:padding="16dp">
-
-            <!-- Título principal -->
-            <TextView
-                android:id="@+id/tvDatos"
-                android:layout_width="0dp"
+            android:layout_height="300dp"
+            android:layout_marginTop="16dp"
+            android:background="@color/white"
+            android:scaleType="fitCenter"
+            android:src="@drawable/imagen_epp2"
+            app:layout_constraintTop_toBottomOf="@id/tvDatos" />
+        <!-- ScrollView para contenido dinámico -->
+        <ScrollView
+            android:id="@+id/scrollViewContent"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="20dp"
+            app:layout_constraintBottom_toTopOf="@id/btn_guardar"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/imagenEpp">
+            <!-- Aquí se agregarán dinámicamente los CheckBoxes y/o imagen de referencia -->
+            <LinearLayout
+                android:id="@+id/linearLayoutCheckboxes"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Seleccione sus EPPs"
-                android:textStyle="bold"
-                android:textSize="16sp"
-                android:gravity="center"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:layout_marginTop="20dp"
-                android:layout_marginBottom="10dp"/>
-
-            <!-- ScrollView para contenido dinámico -->
-            <ScrollView
-                android:id="@+id/scrollViewContent"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_marginTop="16dp"
-                app:layout_constraintBottom_toTopOf="@id/btn_guardar"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tvDatos">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-                    <!-- Aquí se agregarán dinámicamente los CheckBoxes y/o imagen de referencia -->
-                    <ImageView
-                        android:id="@+id/imagenEpp"
-                        android:layout_width="match_parent"
-                        android:layout_height="300dp"
-                        android:layout_marginBottom="16dp"
-                        android:background="@color/white"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/imagen_epp2" />
-
-                    <LinearLayout
-                        android:id="@+id/linearLayoutCheckboxes"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
-                        android:orientation="vertical">
-                        <!-- CheckBoxes dinámicos -->
-                    </LinearLayout>
-
-
-                </LinearLayout>
-            </ScrollView>
-
-            <!-- Botón Guardar (o Siguiente) anclado al fondo -->
-            <Button
-                android:id="@+id/btn_guardar"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:text="Siguiente"
-                android:textAllCaps="false"
-                android:textStyle="bold"
-                android:textSize="16sp"
-                android:backgroundTint="@color/primary_color"
-                android:textColor="@android:color/white"
-                android:padding="12dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
                 android:layout_marginBottom="16dp"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:background="@drawable/button_background"/>
-        </androidx.constraintlayout.widget.ConstraintLayout>
-<!--    </androidx.cardview.widget.CardView>-->
+                android:orientation="vertical">
+                <!-- CheckBoxes dinámicos -->
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Botón Guardar (o Siguiente) anclado al fondo -->
+        <Button
+            android:id="@+id/btn_guardar"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/button_background"
+            android:backgroundTint="@color/primary_color"
+            android:padding="12dp"
+            android:text="Siguiente"
+            android:textAllCaps="false"
+            android:textColor="@android:color/white"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+    <!--    </androidx.cardview.widget.CardView>-->
 </androidx.constraintlayout.widget.ConstraintLayout>

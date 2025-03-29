@@ -13,13 +13,15 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+
 import java.text.Normalizer;
+
 import android.provider.Settings;
 import android.util.Base64;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.Toast;
 
@@ -31,14 +33,12 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.trabajo.operarios.OperadorActivity;
-import com.example.trabajo.operarios.OperariosActivity;
 import com.example.trabajo.R;
 import com.example.trabajo.operarios.ViewModelOperador;
-import com.example.trabajo.operarios.model.FormularioEntity;
+import com.example.trabajo.operarios.modelos.FormularioModelo;
 import com.github.gcacace.signaturepad.views.SignaturePad;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -50,13 +50,15 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+
 import com.google.firebase.firestore.FieldValue;
 
 public class PhotoSignatureFragment extends DialogFragment {
 
     private ImageView imageViewPhoto;
     private SignaturePad signaturePad;
-    private Button btnTakePhoto, btnClearSignature, btnGuardar;
+    private ImageButton btnTakePhoto, btnClearSignature;
+    private Button btnGuardar;
     private Bitmap photoBitmap;
     private String currentPhotoPath;
 
@@ -74,7 +76,8 @@ public class PhotoSignatureFragment extends DialogFragment {
 
     private ViewModelOperador viewModelOperador;
 
-    public PhotoSignatureFragment() { }
+    public PhotoSignatureFragment() {
+    }
 
 
     @NonNull
@@ -106,16 +109,16 @@ public class PhotoSignatureFragment extends DialogFragment {
 //            eppSeleccionados = bundle.getStringArrayList("epp");
 //        }
 
-        FormularioEntity formularioEntity =  viewModelOperador.getFormularioEntity();
-        if (formularioEntity != null) {
-            dni = formularioEntity.getDni();
-            nombres = formularioEntity.getNombres();
-            apellidos = formularioEntity.getApellidos();
-            lugar = formularioEntity.getLugar();
-            tension = formularioEntity.getTension();
-            long fechaMillis = formularioEntity.getFecha();
+        FormularioModelo formularioModelo = viewModelOperador.getFormularioEntity();
+        if (formularioModelo != null) {
+            dni = formularioModelo.getDni();
+            nombres = formularioModelo.getNombres();
+            apellidos = formularioModelo.getApellidos();
+            lugar = formularioModelo.getLugar();
+            tension = formularioModelo.getTension();
+            long fechaMillis = formularioModelo.getFecha();
             fecha = new Date(fechaMillis);
-            eppSeleccionados = formularioEntity.getEpp();
+            eppSeleccionados = formularioModelo.getEpp();
         }
 
         imageViewPhoto = dialog.findViewById(R.id.imageViewPhoto);
@@ -184,7 +187,7 @@ public class PhotoSignatureFragment extends DialogFragment {
         btnTakePhoto.setOnClickListener(v -> checkCameraPermissionAndTakePhoto());
         btnGuardar.setOnClickListener(v -> guardarFormularioCompleto());
 
-        return  dialog;
+        return dialog;
 
     }
 
@@ -369,39 +372,39 @@ public class PhotoSignatureFragment extends DialogFragment {
             firmaBitmap.compress(Bitmap.CompressFormat.JPEG, 70, firmaStream); // 70% calidad
             String firmaBase64 = Base64.encodeToString(firmaStream.toByteArray(), Base64.DEFAULT);
 
-        String deviceId = Settings.Secure.getString(getActivity().getContentResolver(), Settings.Secure.ANDROID_ID);
+            String deviceId = Settings.Secure.getString(getActivity().getContentResolver(), Settings.Secure.ANDROID_ID);
 
-        Map<String, Object> formulario = new HashMap<>();
-        formulario.put("dni", dni);
-        formulario.put("nombres", nombres);
-        formulario.put("apellidos", apellidos);
-        formulario.put("lugar", lugar);
-        formulario.put("tension", tension);
+            Map<String, Object> formulario = new HashMap<>();
+            formulario.put("dni", dni);
+            formulario.put("nombres", nombres);
+            formulario.put("apellidos", apellidos);
+            formulario.put("lugar", lugar);
+            formulario.put("tension", tension);
             formulario.put("fechaSeleccionada", fecha);
 // Agregar campo de timestamp para ordenación
             formulario.put("fechaCreacion", FieldValue.serverTimestamp());
             formulario.put("checkboxes", eppSeleccionados);
-        // Guarda la imagen como Base64
-        formulario.put("foto", photoBase64);
-        formulario.put("firma", firmaBase64);
-        formulario.put("deviceId", deviceId);
-        formulario.put("aprobado", false);
+            // Guarda la imagen como Base64
+            formulario.put("foto", photoBase64);
+            formulario.put("firma", firmaBase64);
+            formulario.put("deviceId", deviceId);
+            formulario.put("aprobado", false);
 
-        db.collection("formularios")
-                .add(formulario)
-                .addOnSuccessListener(documentReference -> {
-                    Toast.makeText(getActivity(), "Datos guardados correctamente ✅", Toast.LENGTH_SHORT).show();
+            db.collection("formularios")
+                    .add(formulario)
+                    .addOnSuccessListener(documentReference -> {
+                        Toast.makeText(getActivity(), "Datos guardados correctamente ✅", Toast.LENGTH_SHORT).show();
 //                    Intent intent = new Intent(getActivity(), OperariosActivity.class);
 //                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 //                    startActivity(intent);
-                    Intent intent = new Intent(getActivity(), OperadorActivity.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                    startActivity(intent);
-                })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(getActivity(), "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        Intent intent = new Intent(getActivity(), OperadorActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                        startActivity(intent);
+                    })
+                    .addOnFailureListener(e -> {
+                        Toast.makeText(getActivity(), "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
 
-                });
+                    });
 
         /*
             db.collection("subestaciones")

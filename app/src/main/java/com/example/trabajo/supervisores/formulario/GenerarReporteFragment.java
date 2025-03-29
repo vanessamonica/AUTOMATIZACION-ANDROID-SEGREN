@@ -1,6 +1,5 @@
 package com.example.trabajo.supervisores.formulario;
 
-import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -10,19 +9,18 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.trabajo.Formulario;
+import com.example.trabajo.FormularioModelo;
 import com.example.trabajo.R;
-import com.example.trabajo.supervisores.formulario.adapter.FormularioAdapter;
+import com.example.trabajo.supervisores.adapters.FormularioAdapter;
 import com.github.gcacace.signaturepad.views.SignaturePad;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldPath;
@@ -39,7 +37,8 @@ import java.util.Map;
 public class GenerarReporteFragment extends Fragment {
 
     private SignaturePad signatureView;
-    private Button btnGuardar,btnBorrarFirma;
+    private Button btnGuardar;
+    private ImageButton btnBorrarFirma;
     private RecyclerView recyclerAprobados;
     private TextView tvMensajeAprobado; // Muestra "Personal Aprobado"
 
@@ -48,7 +47,7 @@ public class GenerarReporteFragment extends Fragment {
     private String nombreSupervisor;
 
     // Lista local para guardar los formularios aprobados (con sus DocumentReferences)
-    private List<Formulario> aprobadosList = new ArrayList<>();
+    private List<FormularioModelo> aprobadosList = new ArrayList<>();
     private Map<String, String> eppNombres = new HashMap<>();
 
     @Override
@@ -145,9 +144,9 @@ public class GenerarReporteFragment extends Fragment {
                 .get()
                 .addOnSuccessListener(querySnapshot -> {
                     aprobadosList.clear();
-                    List<Formulario> aprobados = new ArrayList<>();
+                    List<FormularioModelo> aprobados = new ArrayList<>();
                     for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-                        Formulario form = doc.toObject(Formulario.class);
+                        FormularioModelo form = doc.toObject(FormularioModelo.class);
                         if (form != null) {
 //                            form.setId(doc.getReference().getPath());
                             form.setRef(doc.getReference());
@@ -163,13 +162,13 @@ public class GenerarReporteFragment extends Fragment {
                 });
     }
 
-    private void configurarRecyclerView(List<Formulario> aprobados) {
+    private void configurarRecyclerView(List<FormularioModelo> aprobados) {
         recyclerAprobados.setLayoutManager(new LinearLayoutManager(getContext()));
 
         recyclerAprobados.setAdapter(new FormularioAdapter(aprobados, false, null, true) {
             @Override
             public void onBindViewHolder(@NonNull FormularioViewHolder holder, int position) {
-                Formulario form = aprobados.get(position);
+                FormularioModelo form = aprobados.get(position);
                 // Mostrar solo el nombre completo
                 holder.tvNombre.setText(form.getNombres() + " " + form.getApellidos());
                 // Ocultar otros campos
@@ -185,7 +184,7 @@ public class GenerarReporteFragment extends Fragment {
                     holder.tvEstado.setText("APROBADO");
                     holder.tvEstado.setTextColor(Color.GREEN);
                 } else {
-                    holder.tvEstado.setText("NO APROBADO");
+                    holder.tvEstado.setText("CREADO");
                     holder.tvEstado.setTextColor(Color.RED);
                 }
                 holder.checkBox.setVisibility(View.GONE);
@@ -270,7 +269,7 @@ public class GenerarReporteFragment extends Fragment {
     private void actualizarFormulariosAprobados() {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         WriteBatch batch = db.batch();
-        for (Formulario form : aprobadosList) {
+        for (FormularioModelo form : aprobadosList) {
             if (form.getRef() != null) {
                 batch.update(form.getRef(), "aprobado", true);
                 form.setAprobado(true); // Actualizamos localmente

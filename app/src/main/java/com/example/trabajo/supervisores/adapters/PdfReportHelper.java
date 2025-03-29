@@ -1,4 +1,4 @@
-package com.example.trabajo.supervisores.formulario.adapter;
+package com.example.trabajo.supervisores.adapters;
 
 import android.content.Context;
 import android.content.Intent;
@@ -21,10 +21,8 @@ import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
 
-import com.example.trabajo.Formulario;
+import com.example.trabajo.FormularioModelo;
 import com.example.trabajo.R;
-
-import org.w3c.dom.Document;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -55,7 +53,7 @@ public class PdfReportHelper {
             // Configuración de estilos
             Paint titlePaint = new Paint();
             titlePaint.setTextSize(16);
-            titlePaint.setColor(context.getResources().getColor(R.color.color_primary));
+            titlePaint.setColor(context.getResources().getColor(R.color.primary_color));
             titlePaint.setFakeBoldText(true);
 
             Paint textPaint = new Paint();
@@ -67,11 +65,11 @@ public class PdfReportHelper {
             linePaint.setStrokeWidth(1f);
 
             // Agrupar formularios por subestación
-            Map<String, List<Formulario>> subestaciones = new HashMap<>();
+            Map<String, List<FormularioModelo>> subestaciones = new HashMap<>();
             for (Object result : results) {
                 if (result instanceof com.google.firebase.firestore.DocumentSnapshot) {
                     com.google.firebase.firestore.DocumentSnapshot doc = (com.google.firebase.firestore.DocumentSnapshot) result;
-                    Formulario form = doc.toObject(Formulario.class);
+                    FormularioModelo form = doc.toObject(FormularioModelo.class);
                     if (form != null) {
                         String subestacion = form.getLugar() != null ? form.getLugar() : "Sin especificar";
                         if (!subestaciones.containsKey(subestacion)) {
@@ -83,9 +81,9 @@ public class PdfReportHelper {
             }
 
             // Procesar cada subestación
-            for (Map.Entry<String, List<Formulario>> entry : subestaciones.entrySet()) {
+            for (Map.Entry<String, List<FormularioModelo>> entry : subestaciones.entrySet()) {
                 String subestacion = entry.getKey();
-                List<Formulario> formularios = entry.getValue();
+                List<FormularioModelo> formularioModelos = entry.getValue();
 
                 // Crear nueva página para cada subestación
                 PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(anchoPagina, altoPagina, pageNumber).create();
@@ -112,7 +110,7 @@ public class PdfReportHelper {
                 y += 80;
 
                 // Tabla principal con líneas de separación
-                y = drawMainTable(document, page, canvas, margin, y, formularios, textPaint, linePaint);
+                y = drawMainTable(document, page, canvas, margin, y, formularioModelos, textPaint, linePaint);
 
                 document.finishPage(page);
                 pageNumber++;
@@ -158,7 +156,7 @@ public class PdfReportHelper {
     }
 
     private int drawMainTable(PdfDocument document, PdfDocument.Page page, Canvas canvas, int margin, int y,
-                              List<Formulario> formularios, Paint textPaint, Paint linePaint) {
+                              List<FormularioModelo> formularioModelos, Paint textPaint, Paint linePaint) {
         // Configurar estilos
         Paint headerPaint = new Paint();
         headerPaint.setColor(Color.parseColor("#3F51B5"));
@@ -198,7 +196,7 @@ public class PdfReportHelper {
 
         // Datos de la tabla (alineados a la izquierda)
         int contador = 1;
-        for (Formulario form : formularios) {
+        for (FormularioModelo form : formularioModelos) {
             if (y > 500) { // Cambio de página si es necesario
                 document.finishPage(page);
                 PdfDocument.PageInfo newPageInfo = new PdfDocument.PageInfo.Builder(842, 595, document.getPages().size() + 1).create();

@@ -3,10 +3,7 @@ package com.example.trabajo;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
-import android.provider.Settings;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,17 +12,15 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 
 import com.example.trabajo.normas.NormasActivity;
 import com.example.trabajo.operarios.OperadorActivity;
-import com.example.trabajo.operarios.OperariosActivity;
-import com.example.trabajo.supervisores.formulario.CompletarFormularioActivity;
+import com.example.trabajo.supervisores.SupervisorActivity;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.appcheck.FirebaseAppCheck;
@@ -34,8 +29,6 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreSettings;
-
-import android.Manifest;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -68,7 +61,8 @@ public class MainActivity extends AppCompatActivity {
 
         // Inicializar componentes
         spinnerRol = findViewById(R.id.spinnerRol);
-        Button btnNorma = findViewById(R.id.btn_norma_completa);
+//        Button btnNorma = findViewById(R.id.btn_norma_completa);
+        TextView txtLinkInformacion = findViewById(R.id.txtLinkInformacion);
         ImageButton btnLogin = findViewById(R.id.btnLogin);
 
         // Configurar spinner
@@ -120,13 +114,16 @@ public class MainActivity extends AppCompatActivity {
                 mostrarDialogoLogin();
             } else if (currentRole.equals("Operador")) {
                 startActivity(new Intent(MainActivity.this, OperadorActivity.class));
-            }
-            else{
-                Toast.makeText(this,"Seleccione un rol",Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Seleccione un rol", Toast.LENGTH_SHORT).show();
             }
         });
 
-        btnNorma.setOnClickListener(v -> {
+//        btnNorma.setOnClickListener(v -> {
+//            startActivity(new Intent(MainActivity.this, NormasActivity.class));
+//        });
+
+        txtLinkInformacion.setOnClickListener(v -> {
             startActivity(new Intent(MainActivity.this, NormasActivity.class));
         });
 
@@ -200,7 +197,7 @@ public class MainActivity extends AppCompatActivity {
                         String codigoAcceso = codigoAccesoObj != null ? codigoAccesoObj.toString() : null;
 
                         if (codigoAcceso != null && codigoAcceso.equals(password)) {
-                            Intent intent = new Intent(MainActivity.this, CompletarFormularioActivity.class);
+                            Intent intent = new Intent(MainActivity.this, SupervisorActivity.class);
                             intent.putExtra("dniSupervisor", dni);
                             intent.putExtra("nombreSupervisor", document.getString("nombre"));
                             startActivity(intent);

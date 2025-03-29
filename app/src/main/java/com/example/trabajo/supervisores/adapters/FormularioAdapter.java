@@ -1,4 +1,4 @@
-package com.example.trabajo.supervisores.formulario.adapter;
+package com.example.trabajo.supervisores.adapters;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -17,7 +17,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.trabajo.Formulario;
+import com.example.trabajo.FormularioModelo;
 import com.example.trabajo.R;
 
 import java.util.ArrayList;
@@ -25,7 +25,7 @@ import java.util.List;
 
 public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.FormularioViewHolder> {
     private List<String> selectedIds;
-    private List<Formulario> formularios;
+    private List<FormularioModelo> formularioModelos;
     private boolean showCheckbox;
     private OnFormularioSelectListener selectListener;
     private boolean esModoAprobados;
@@ -45,11 +45,11 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
         boolean isFormularioSelected(String formId);
     }
 
-    public FormularioAdapter(List<Formulario> formularios,
+    public FormularioAdapter(List<FormularioModelo> formularioModelos,
                              boolean showCheckbox,
                              OnFormularioSelectListener selectListener,
                              boolean esModoAprobados) {
-        this.formularios = formularios;
+        this.formularioModelos = formularioModelos;
         this.showCheckbox = showCheckbox;
         this.selectListener = selectListener;
         this.esModoAprobados = esModoAprobados;
@@ -74,7 +74,7 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
 
     @Override
     public void onBindViewHolder(@NonNull FormularioViewHolder holder, int position) {
-        Formulario form = formularios.get(position);
+        FormularioModelo form = formularioModelos.get(position);
 
         holder.ivFirma.setVisibility(View.GONE); // Siempre ocultar imagen de firma
         holder.tvNombre.setText(form.getNombres() + " " + form.getApellidos());
@@ -109,7 +109,7 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
                 holder.tvEstado.setText("APROBADO");
                 holder.tvEstado.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.verde_aprobado));
             } else {
-                holder.tvEstado.setText("NO APROBADO");
+                holder.tvEstado.setText("CREADO");
                 holder.tvEstado.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.rojo_rechazado));
             }
             // Mostrar todos los datos excepto checkbox e imagen
@@ -209,7 +209,7 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
 
     @Override
     public int getItemCount() {
-        return formularios.size();
+        return formularioModelos.size();
     }
 
     public static class FormularioViewHolder extends RecyclerView.ViewHolder {

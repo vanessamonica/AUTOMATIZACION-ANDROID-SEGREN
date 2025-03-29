@@ -2,8 +2,6 @@ package com.example.trabajo.operarios.formulario;
 
 import android.app.Dialog;
 import android.os.Bundle;
-import android.util.Log;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
@@ -14,12 +12,11 @@ import android.widget.Button;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.trabajo.R;
 import com.example.trabajo.operarios.ViewModelOperador;
-import com.example.trabajo.operarios.model.FormularioEntity;
+import com.example.trabajo.operarios.modelos.FormularioModelo;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldPath;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -61,13 +58,13 @@ public class CheckboxFragment extends DialogFragment {
 //        String lugar = bundle.getString("lugar").trim();
 //        String tension = bundle.getString("tension").trim();
 
-        FormularioEntity formularioEntity = viewModelOperador.getFormularioEntity();
+        FormularioModelo formularioModelo = viewModelOperador.getFormularioEntity();
         String lugar = "";
         String tension = "";
 //        Log.d("TAAAA",formularioEntity.getDni());
-        if (formularioEntity != null) {
-            lugar = formularioEntity.getLugar().trim();
-            tension = formularioEntity.getTension().trim();
+        if (formularioModelo != null) {
+            lugar = formularioModelo.getLugar().trim();
+            tension = formularioModelo.getTension().trim();
         }
 
         if (lugar.isEmpty() == false && tension.isEmpty() == false) {
