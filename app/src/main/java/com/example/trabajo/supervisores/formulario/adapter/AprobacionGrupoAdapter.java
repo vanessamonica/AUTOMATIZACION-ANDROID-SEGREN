@@ -157,13 +157,13 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
         });
     }
 
-    // En AprobacionGrupoAdapter.java
     private void generarReportePDF(Map<String, Object> grupo) {
+        List<String> formulariosIds = (List<String>) grupo.get("formularios");
         List<Task<DocumentSnapshot>> tasks = new ArrayList<>();
-        List<String> formulariosPaths = (List<String>) grupo.get("formularios");
 
-        for (String path : formulariosPaths) {
-            tasks.add(db.document(path).get());
+        for (String id : formulariosIds) {
+            DocumentReference docRef = db.collection("formularios").document(id);
+            tasks.add(docRef.get());
         }
 
         Tasks.whenAllSuccess(tasks).addOnSuccessListener(results -> {
@@ -245,8 +245,10 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
                 savePDF(document, grupo);
 
             } catch (Exception e) {
-                Log.e("PDF", "Error generando reporte", e);
-                Toast.makeText(context, "Error generando reporte: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                if (context != null) {
+                    Toast.makeText(context, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+                Log.e("PDF", "Error", e);
             }
         });
     }
@@ -406,6 +408,7 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
     }
 
     private void savePDF(PdfDocument document, Map<String, Object> grupo) {
+        if (context == null) return;
         File downloadsDir;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             downloadsDir = new File(context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "Reportes");
@@ -436,17 +439,22 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
 
             // Mostrar opciones para abrir o compartir
             showPDFOptions(file);
+
+            if (context != null) {
+                Toast.makeText(context, "PDF guardado en: " + file.getAbsolutePath(), Toast.LENGTH_LONG).show();
+                showPDFOptions(file);
+            }
         } catch (IOException e) {
-            Toast.makeText(context, "Error al guardar PDF: " + e.getMessage(), Toast.LENGTH_LONG).show();
-            Log.e("PDF", "Error al guardar PDF", e);
-        } finally {
-            document.close();
+            if (context != null) {
+                Toast.makeText(context, "Error al guardar PDF: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            }
         }
     }
 
     private void showPDFOptions(File file) {
+        if (context == null) return;
         Uri contentUri = FileProvider.getUriForFile(
-                context,
+                context.getApplicationContext(), // Usar contexto de la aplicación
                 context.getPackageName() + ".fileprovider",
                 file
         );
@@ -475,7 +483,6 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
             Toast.makeText(context, "No se encontró ninguna aplicación para abrir PDF", Toast.LENGTH_SHORT).show();
         }
     }
-
     private void sharePDF(File file) {
         Uri contentUri = FileProvider.getUriForFile(
                 context,
@@ -495,7 +502,7 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
         Paint bgPaint = new Paint();
         bgPaint.setColor(tieneEPP ? Color.GREEN : Color.RED);
         canvas.drawRect(x, y - 15, x + width, y + 5, bgPaint);
-        canvas.drawText(tieneEPP ? "✓" : "✗", x + (width / 2) - 5, y, textPaint);
+        canvas.drawText(tieneEPP ? "✓" : "✗", x + (width/2) - 5, y, textPaint);
     }
 
     private void drawSignatureSection(Canvas canvas, int margin, int y, Map<String, Object> grupo, Paint textPaint) {
@@ -629,8 +636,6 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
 
         return subestaciones;
     }
-
-
     public void actualizarDatos(List<Map<String, Object>> nuevosDatos) {
         gruposAprobados.clear();
         gruposAprobados.addAll(nuevosDatos);
