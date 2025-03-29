@@ -66,12 +66,9 @@ public class ReporteCumplimientoFragment extends Fragment {
 
     private boolean mostrarCheckboxes = true;
     private int tabActivo = R.id.btnPendientes;
-    private DocumentSnapshot lastVisible;
-    private boolean isLoading = false;
     private boolean esModoAprobados = false;
     private FormularioAdapter formularioAdapter;
     private AprobacionGrupoAdapter aprobacionAdapter;
-    private int totalAprobaciones;
 
     private final FormularioAdapter.OnFormularioSelectListener selectListener =
             new FormularioAdapter.OnFormularioSelectListener() {
@@ -272,29 +269,6 @@ public class ReporteCumplimientoFragment extends Fragment {
         btnPendientes.setTextColor(botonActivo == btnPendientes ? colorActivo : colorInactivo);
         btnAprobados.setTextColor(botonActivo == btnAprobados ? colorActivo : colorInactivo);
     }
-    private void actualizarAdapter() {
-        formularioAdapter.setMostrarCheckboxes(true);
-        formularioAdapter.setEsModoAprobados(false);
-        formularioAdapter.notifyDataSetChanged();
-    }
-    private void cargarFormulariosAprobados() {
-        lastVisible = null;
-        formularios.clear();
-        formularioAdapter.notifyDataSetChanged();
-
-        db.collection("formularios")
-                .whereEqualTo("aprobado", true)
-                .orderBy("fecha", Query.Direction.ASCENDING)
-                .get()
-                .addOnSuccessListener(querySnapshot -> {
-                    if (!isAdded()) return;
-                    procesarResultados(querySnapshot, "No hay formularios aprobados");
-                }).addOnFailureListener(e -> {
-                    if (isAdded()) {
-                        Toast.makeText(getContext(), "Error al cargar aprobados", Toast.LENGTH_SHORT).show();
-                    }
-                });
-    }
 
     private void cargarFormulariosPendientes() {
         Query query = db.collection("formularios")
@@ -314,54 +288,6 @@ public class ReporteCumplimientoFragment extends Fragment {
             formularioAdapter.restaurarSelecciones(selectedFormIds); // Restaurar selecciones
             formularioAdapter.notifyDataSetChanged();
         });
-    }
-
-    private void cargarMasFormularios() {
-        if (isLoading || lastVisible == null) return;
-        isLoading = true;
-
-        // Usar la misma referencia de Firestore para ambos modos
-        Query nextQuery = db.collection("formularios")
-                .whereEqualTo("aprobado", esModoAprobados) // Simplificado
-                .orderBy("fecha", Query.Direction.DESCENDING)
-                .startAfter(lastVisible);
-        nextQuery.get().addOnSuccessListener(querySnapshot -> {
-            isLoading = false;
-            if (!isAdded()) return;
-            if (!querySnapshot.isEmpty()) {
-                lastVisible = querySnapshot.getDocuments().get(querySnapshot.size() - 1);
-                formularios.addAll(querySnapshot.toObjects(Formulario.class));
-                formularioAdapter.notifyDataSetChanged();
-            }
-        }).addOnFailureListener(e -> {
-            isLoading = false;
-            if (isAdded()) {
-                Toast.makeText(getContext(), "Error al cargar más datos", Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-
-    private void procesarResultados(QuerySnapshot querySnapshot, String mensajeVacio) {
-        formularios.clear();
-        for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-            Formulario form = doc.toObject(Formulario.class);
-            if (form != null) {
-                form.setId(doc.getId()); // Solo el ID, no doc.getReference().getPath()
-                form.setRef(doc.getReference());
-                formularios.add(form);
-            }
-        }
-        formularioAdapter.restaurarSelecciones(selectedFormIds);
-        if (esModoAprobados) {
-            aprobacionAdapter.notifyDataSetChanged();
-        } else {
-            formularioAdapter.notifyDataSetChanged();
-        } // Notificar al adaptador aquí
-
-        if (formularios.isEmpty() && isAdded()) {
-            Toast.makeText(getContext(), mensajeVacio, Toast.LENGTH_SHORT).show();
-        }
-        actualizarVisibilidadBotonReporte();
     }
 
     private void mostrarDialogoFiltros() {
@@ -496,27 +422,6 @@ public class ReporteCumplimientoFragment extends Fragment {
             filtroDialog.dismiss();
         }
         Toast.makeText(requireContext(), "Filtrando...", Toast.LENGTH_SHORT).show();
-    }
-
-    private void cargarTodos() {
-        // Resetear estado de paginación
-        lastVisible = null;
-        formularios.clear();
-        formularioAdapter.notifyDataSetChanged();
-
-        db.collection("formularios")
-                .whereEqualTo("aprobado", false)
-                .orderBy("fecha", Query.Direction.DESCENDING)
-                .get()
-                .addOnSuccessListener(querySnapshot -> {
-                    if (!isAdded()) return;
-                    procesarResultados(querySnapshot, "No hay formularios pendientes");
-                })
-                .addOnFailureListener(e -> {
-                    if (isAdded()) {
-                        Toast.makeText(requireContext(), "Error al cargar: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                    }
-                });
     }
 
     private String capitalizeWords(String input) {
