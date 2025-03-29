@@ -13,6 +13,9 @@ public class Formulario {
     private String lugar;
     private String tension;
     private Date fecha;
+    private Date fechaSeleccionada;
+    // Agregar nuevo campo
+    private Date fechaCreacion;
     private String firma;
     private List<String> checkboxes; // Lista de EPP seleccionados
     private Map<String, Boolean> epps;
@@ -28,6 +31,11 @@ public class Formulario {
     public Formulario() { }
 
     // Getters y setters
+    public Date getFechaSeleccionada() { return fechaSeleccionada; }
+    public void setFechaSeleccionada(Date fechaSeleccionada) { this.fechaSeleccionada = fechaSeleccionada; }
+
+    public Date getFechaCreacion() { return fechaCreacion; }
+    public void setFechaCreacion(Date fechaCreacion) { this.fechaCreacion = fechaCreacion; }
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
     public String getDni() { return dni; }

@@ -273,7 +273,7 @@ public class ReporteCumplimientoFragment extends Fragment {
     private void cargarFormulariosPendientes() {
         Query query = db.collection("formularios")
                 .whereEqualTo("aprobado", false)
-                .orderBy("fecha", Query.Direction.DESCENDING);
+                .orderBy("fechaCreacion", Query.Direction.DESCENDING);
 
         query.get().addOnSuccessListener(querySnapshot -> {
             formularios.clear();
@@ -452,8 +452,8 @@ public class ReporteCumplimientoFragment extends Fragment {
                 cal.set(Calendar.HOUR_OF_DAY, 23);
                 cal.set(Calendar.MINUTE, 59);
                 Date endDate = cal.getTime();
-                query = query.whereGreaterThanOrEqualTo("fecha", startDate)
-                        .whereLessThanOrEqualTo("fecha", endDate);
+                query = query.whereGreaterThanOrEqualTo("fechaSeleccionada", startDate)
+                        .whereLessThanOrEqualTo("fechaSeleccionada", endDate);
             } catch (Exception e) {
                 Toast.makeText(getContext(), "Formato de fecha inválido", Toast.LENGTH_SHORT).show();
                 return;

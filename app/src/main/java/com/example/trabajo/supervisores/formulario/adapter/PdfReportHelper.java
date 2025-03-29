@@ -227,7 +227,10 @@ public class PdfReportHelper {
             x += widths[0];
 
             // Fecha
-            String fecha = new SimpleDateFormat("dd/MM/yyyy HH:mm").format(form.getFecha());
+            Date fechaSeleccionada = form.getFechaSeleccionada();
+            String fecha = (fechaSeleccionada != null)
+                    ? new SimpleDateFormat("dd/MM/yyyy HH:mm").format(fechaSeleccionada)
+                    : "Fecha no disponible";
             canvas.drawText(fecha, x + textPadding, y, textPaint);
             x += widths[1];
 

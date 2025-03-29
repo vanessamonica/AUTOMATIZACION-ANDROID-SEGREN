@@ -19,10 +19,12 @@ import com.example.trabajo.operarios.historicos.HistoricosActivity;
 import com.example.trabajo.supervisores.formulario.adapter.FormularioAdapter;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -75,6 +77,7 @@ public class OperadorActivity extends AppCompatActivity {
         ExecutorService executorService = Executors.newSingleThreadExecutor();
         executorService.execute(() -> {
             db.collectionGroup("formularios")
+                    .orderBy("fechaCreacion", Query.Direction.DESCENDING) // Ordenar por fecha descendente
                     .get()
                     .addOnCompleteListener(task -> {
                         if (task.isSuccessful()) {
@@ -84,8 +87,7 @@ public class OperadorActivity extends AppCompatActivity {
                                 form.setId(document.getId());
                                 formularios.add(form);
                             }
-                            // Instanciar adaptador con null como listener
-                            adapter = new FormularioAdapter(formularios, false, null, true); // Modo aprobados
+                            adapter = new FormularioAdapter(formularios, false, null, true);
                             recyclerView.setAdapter(adapter);
                         } else {
                             Toast.makeText(this, "Error al cargar datos", Toast.LENGTH_SHORT).show();

@@ -13,6 +13,7 @@ import com.example.trabajo.Formulario;
 import com.example.trabajo.R;
 
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -38,9 +39,12 @@ public class FormularioAprobadoAdapter extends RecyclerView.Adapter<FormularioAp
         holder.tvTension.setText("Tensión: " + form.getTension());
         holder.tvLugar.setText("Subestación: " + form.getLugar());
 
-        if(form.getFecha() != null){
+        Date fecha = form.getFechaSeleccionada(); // or form.getFechaSeleccionada()
+        if (fecha != null) {
             SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
-            holder.tvFecha.setText(sdf.format(form.getFecha()));
+            holder.tvFecha.setText("Fecha y hora: " + sdf.format(fecha));
+        } else {
+            holder.tvFecha.setText("Fecha: -");
         }
 
         holder.tvEstado.setText("APROBADO");

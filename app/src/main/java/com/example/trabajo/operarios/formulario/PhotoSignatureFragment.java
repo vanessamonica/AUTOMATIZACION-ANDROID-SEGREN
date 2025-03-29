@@ -50,6 +50,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import com.google.firebase.firestore.FieldValue;
 
 public class PhotoSignatureFragment extends DialogFragment {
 
@@ -376,8 +377,10 @@ public class PhotoSignatureFragment extends DialogFragment {
         formulario.put("apellidos", apellidos);
         formulario.put("lugar", lugar);
         formulario.put("tension", tension);
-        formulario.put("fecha", fecha);
-        formulario.put("checkboxes", eppSeleccionados);
+            formulario.put("fechaSeleccionada", fecha);
+// Agregar campo de timestamp para ordenación
+            formulario.put("fechaCreacion", FieldValue.serverTimestamp());
+            formulario.put("checkboxes", eppSeleccionados);
         // Guarda la imagen como Base64
         formulario.put("foto", photoBase64);
         formulario.put("firma", firmaBase64);

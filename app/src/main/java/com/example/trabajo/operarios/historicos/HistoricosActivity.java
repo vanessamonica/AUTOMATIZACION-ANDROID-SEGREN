@@ -11,6 +11,7 @@ import com.example.trabajo.Formulario;
 import com.example.trabajo.supervisores.formulario.adapter.FormularioAdapter;
 import com.example.trabajo.R;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
@@ -36,7 +37,8 @@ public class HistoricosActivity extends AppCompatActivity {
     }
 
     private void cargarDatos() {
-        db.collectionGroup("formularios")
+        db.collection("formularios")
+                .orderBy("fecha", Query.Direction.DESCENDING)
                 .get()
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {

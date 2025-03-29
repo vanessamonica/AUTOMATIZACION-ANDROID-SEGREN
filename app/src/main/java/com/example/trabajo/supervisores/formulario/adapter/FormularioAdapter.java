@@ -81,8 +81,8 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
         holder.tvDni.setText("DNI: " + form.getDni());
         holder.checkBox.setChecked(selectedIds.contains(form.getId()));
         // Configuración de fecha
-        if (form.getFecha() != null) {
-            String fechaStr = DateFormat.format("EEEE, d 'de' MMMM 'de' yyyy", form.getFecha()).toString();
+        if (form.getFechaSeleccionada() != null) {
+            String fechaStr = DateFormat.format("EEEE, d 'de' MMMM 'de' yyyy", form.getFechaSeleccionada()).toString();
             holder.tvFecha.setText("Fecha: " + fechaStr);
         } else {
             holder.tvFecha.setText("Fecha: -");
