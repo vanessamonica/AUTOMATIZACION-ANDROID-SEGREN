@@ -34,63 +34,31 @@ import java.util.Map;
 
 public class AprobadoFragment extends Fragment {
     private FirebaseFirestore db;
-    private AprobacionGrupoAdapter aprobacionAdapter;
-    private RecyclerView rcvAprobados;
-    // Datos del supervisor recibidos en el Bundle
     private String dniSupervisor;
-    private String nombreSupervisor;
-    private static final String ARG_PARAM1 = "dniSupervisor";
-    private static final String ARG_PARAM2 = "nombreSupervisor";
-
-    // Lista local para guardar los formularios aprobados (con sus DocumentReferences)
-    private List<FormularioModelo> aprobadosList = new ArrayList<>();
-
-    public AprobadoFragment() {
-        // Required empty public constructor
-    }
-
-
-    public static AprobadoFragment newInstance(String dniSupervisor, String nombreSupervisor) {
-        AprobadoFragment fragment = new AprobadoFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, dniSupervisor);
-        args.putString(ARG_PARAM2, nombreSupervisor);
-        fragment.setArguments(args);
-        return fragment;
-    }
+    private AprobacionGrupoAdapter aprobacionAdapter;
+    private RecyclerView recyclerView;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
             dniSupervisor = getArguments().getString("dniSupervisor");
-            nombreSupervisor = getArguments().getString("nombreSupervisor");
-            // Logs para verificar valores
-            Log.d("GenerarReporte", "DNI recibido: " + dniSupervisor);
-            Log.d("GenerarReporte", "Nombre recibido: " + nombreSupervisor);
         }
         db = FirebaseFirestore.getInstance();
-
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_aprobado, container, false);
-    }
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_aprobado, container, false);
 
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-
-        rcvAprobados = view.findViewById(R.id.rcvAprobados);
-        // Inicializar el adapter de aprobados si es necesario
-        if (aprobacionAdapter == null) {
-            aprobacionAdapter = new AprobacionGrupoAdapter(new ArrayList<>(), getContext());
-        }
-        rcvAprobados.setAdapter(aprobacionAdapter); // Cambiar al adapter de aprobados
+        recyclerView = view.findViewById(R.id.recyclerAprobados);
+        aprobacionAdapter = new AprobacionGrupoAdapter(new ArrayList<>(), getContext());
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        recyclerView.setAdapter(aprobacionAdapter);
 
         cargarGruposAprobados();
+
+        return view;
     }
 
     private void cargarGruposAprobados() {
@@ -101,7 +69,7 @@ public class AprobadoFragment extends Fragment {
                 .addOnSuccessListener(querySnapshot -> {
                     List<Map<String, Object>> grupos = new ArrayList<>();
                     int totalDocumentos = querySnapshot.size();
-                    int contador = 1; // Iniciar desde 1
+                    int contador = 1;
                     for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
                         Map<String, Object> data = doc.getData();
                         data.put("numero_secuencia", totalDocumentos - contador + 1);
@@ -119,7 +87,4 @@ public class AprobadoFragment extends Fragment {
                     Toast.makeText(getContext(), "Error al cargar aprobaciones", Toast.LENGTH_SHORT).show();
                 });
     }
-
-
-
 }

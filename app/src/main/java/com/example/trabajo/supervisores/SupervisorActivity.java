@@ -37,22 +37,11 @@ public class SupervisorActivity extends AppCompatActivity {
             finish();
             return;
         }
-
-//        Bundle args = new Bundle();
-//        args.putString("dniSupervisor", dniSupervisor);
-//        args.putString("nombreSupervisor", nombreSupervisor);
-//
-//        ReporteCumplimientoFragment fragment = new ReporteCumplimientoFragment();
-//        fragment.setArguments(args);
-//
-//        FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
-//        transaction.replace(R.id.fragment_container, fragment);
-//        transaction.commit();
         Bundle args = new Bundle();
         args.putString("dniSupervisor", dniSupervisor);
         args.putString("nombreSupervisor", nombreSupervisor);
 
-        AprobadoFragment fragment = new AprobadoFragment();
+        ReporteCumplimientoFragment fragment = new ReporteCumplimientoFragment();
         fragment.setArguments(args);
 
         FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();

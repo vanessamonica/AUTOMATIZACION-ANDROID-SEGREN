@@ -1,53 +1,406 @@
 package com.example.trabajo.supervisores.formulario;
 
+import android.app.AlertDialog;
+import android.app.DatePickerDialog;
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.trabajo.FormularioModelo;
 import com.example.trabajo.R;
+import com.example.trabajo.supervisores.adapters.AprobacionGrupoAdapter;
+import com.example.trabajo.supervisores.adapters.FormularioAdapter;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 
 public class PendienteFragment extends Fragment {
+    private FirebaseFirestore db;
+    private List<FormularioModelo> formularioModelos = new ArrayList<>();
+    private List<String> selectedFormIds = new ArrayList<>();
+    private Map<String, FormularioModelo> formulariosSeleccionados = new HashMap<>();
+    private Map<String, String> lugaresMapping = new HashMap<>();
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
+    // Views
+    private RecyclerView recyclerView;
+    private Calendar calendario;
+    private String dniSupervisor;
+    private String nombreSupervisor;
+    private AutoCompleteTextView spSubestacionDialog;
+    private AutoCompleteTextView spTensionDialog;
+    private EditText etFechaDialog;
+    private AlertDialog filtroDialog;
+    private Button btnAprobados, btnPendientes;
+    private FloatingActionButton fabFiltro;
+    private Button btnGenerarReporte;
 
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
+    private boolean mostrarCheckboxes = true;
+    private int tabActivo = R.id.btnPendientes;
+    private boolean esModoAprobados = false;
+    private FormularioAdapter formularioAdapter;
+    private AprobacionGrupoAdapter aprobacionAdapter;
 
-    public PendienteFragment() {
-        // Required empty public constructor
+    private final FormularioAdapter.OnFormularioSelectListener selectListener =
+            new FormularioAdapter.OnFormularioSelectListener() {
+                @Override
+                public void onFormularioSelected(String formId, boolean selected) {
+                    if (formId == null) return;
+                    if (selected) {
+                        if (!selectedFormIds.contains(formId)) {
+                            selectedFormIds.add(formId);
+                        }
+                        FormularioModelo form = findFormularioById(formId);
+                        if (form != null) {
+                            formulariosSeleccionados.put(formId, form);
+                        }
+                    } else {
+                        selectedFormIds.remove(formId);
+                        formulariosSeleccionados.remove(formId);
+                    }
+                    actualizarVisibilidadBotonReporte();
+                }
+
+                @Override
+                public boolean isFormularioSelected(String formId) {
+                    return selectedFormIds.contains(formId);
+                }
+            };
+
+    private FormularioModelo findFormularioById(String id) {
+        if (id == null) return null; // Añadir validación de null
+
+        for (FormularioModelo form : formularioModelos) {
+            if (form != null && form.getId() != null && form.getId().equals(id)) {
+                return form;
+            }
+        }
+        return null;
     }
-
-    public static PendienteFragment newInstance(String param1, String param2) {
-        PendienteFragment fragment = new PendienteFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
+    private void actualizarVisibilidadBotonReporte() {
+        if (btnGenerarReporte != null) {
+            btnGenerarReporte.setVisibility(
+                    !selectedFormIds.isEmpty() && !esModoAprobados
+                            ? View.VISIBLE
+                            : View.GONE
+            );
+        }
     }
-
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
+            dniSupervisor = getArguments().getString("dniSupervisor");
+            nombreSupervisor = getArguments().getString("nombreSupervisor");
         }
+        db = FirebaseFirestore.getInstance();
+        calendario = Calendar.getInstance();
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_pendiente, container, false);
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_pendiente, container, false);
+
+        recyclerView = view.findViewById(R.id.recyclerFormularios);
+        fabFiltro = view.findViewById(R.id.fabFiltro);
+        btnGenerarReporte = view.findViewById(R.id.btnGenerarReporte);
+
+        configurarRecyclerView();
+        configurarListeners();
+        cargarFormulariosPendientes();
+
+        return view;
+    }
+
+    private void cargarFormulariosPendientes() {
+        Query query = db.collection("formularios")
+                .whereEqualTo("aprobado", false)
+                .orderBy("fechaCreacion", Query.Direction.DESCENDING);
+
+        query.get().addOnSuccessListener(querySnapshot -> {
+            formularioModelos.clear();
+            for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                FormularioModelo form = doc.toObject(FormularioModelo.class);
+                if (form != null) {
+                    form.setId(doc.getId());
+                    form.setRef(doc.getReference());
+                    formularioModelos.add(form);
+                }
+            }
+            formularioAdapter.restaurarSelecciones(selectedFormIds); // Restaurar selecciones
+            formularioAdapter.notifyDataSetChanged();
+        });
+    }
+
+    private void configurarRecyclerView() {
+        formularioAdapter = new FormularioAdapter(formularioModelos, true, selectListener, false);
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        recyclerView.setAdapter(formularioAdapter);
+    }
+
+    private void configurarListeners() {
+        fabFiltro.setOnClickListener(v -> mostrarDialogoFiltros());
+        btnGenerarReporte.setOnClickListener(v -> generarReporte());
+    }
+
+    private void mostrarDialogoFiltros() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+        View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_filtro, null);
+
+        spSubestacionDialog = dialogView.findViewById(R.id.spSubestacionDialog);
+        spTensionDialog = dialogView.findViewById(R.id.spTensionDialog);
+        etFechaDialog = dialogView.findViewById(R.id.etFechaFiltroDialog);
+        Button btnAplicar = dialogView.findViewById(R.id.btnAplicarFiltro);
+
+        spSubestacionDialog.setOnItemClickListener((parent, v, position, id) -> {
+            String nombreSubestacion = parent.getItemAtPosition(position).toString();
+            String idSubestacion = nombreSubestacion.equalsIgnoreCase("Todos") ? null : lugaresMapping.get(nombreSubestacion);
+            actualizarTensionesDialog(idSubestacion);
+        });
+
+        etFechaDialog.setOnClickListener(v -> mostrarDatePickerDialog());
+        btnAplicar.setOnClickListener(v -> aplicarFiltrosDesdeDialogo());
+
+        cargarSubestacionesDialog();
+
+        builder.setView(dialogView);
+        filtroDialog = builder.create();
+        filtroDialog.show();
+    }
+
+    private void cargarSubestacionesDialog() {
+        db.collection("lugares").get().addOnSuccessListener(querySnapshot -> {
+            List<String> subestaciones = new ArrayList<>();
+            subestaciones.add("Todos");
+            for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                String nombre = capitalizeWords(doc.getId());
+                subestaciones.add(nombre);
+                lugaresMapping.put(nombre, doc.getId());
+            }
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                    requireContext(),
+                    android.R.layout.simple_dropdown_item_1line,
+                    subestaciones
+            );
+            spSubestacionDialog.setAdapter(adapter);
+            cargarTodasTensiones();
+        });
+    }
+
+    private void actualizarTensionesDialog(String idSubestacion) {
+        if (idSubestacion != null) {
+            db.collection("lugares").document(idSubestacion)
+                    .get()
+                    .addOnSuccessListener(documentSnapshot -> {
+                        if (documentSnapshot.exists()) {
+                            List<String> tensiones = (List<String>) documentSnapshot.get("voltajes");
+                            List<String> opciones = new ArrayList<>();
+                            opciones.add("Todos");
+                            if (tensiones != null) opciones.addAll(tensiones);
+
+                            ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                                    requireContext(),
+                                    android.R.layout.simple_dropdown_item_1line,
+                                    opciones
+                            );
+                            spTensionDialog.setAdapter(adapter);
+                        }
+                    });
+        } else {
+            db.collection("lugares")
+                    .get()
+                    .addOnSuccessListener(querySnapshot -> {
+                        java.util.Set<String> tensionesSet = new java.util.HashSet<>();
+                        for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                            List<String> tensiones = (List<String>) doc.get("voltajes");
+                            if (tensiones != null) tensionesSet.addAll(tensiones);
+                        }
+                        List<String> opciones = new ArrayList<>();
+                        opciones.add("Todos");
+                        opciones.addAll(tensionesSet);
+                        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                                requireContext(),
+                                android.R.layout.simple_dropdown_item_1line,
+                                opciones
+                        );
+                        spTensionDialog.setAdapter(adapter);
+                    });
+        }
+    }
+    private void cargarTodasTensiones() {
+        db.collection("lugares")
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    Set<String> tensionesSet = new HashSet<>();
+                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                        List<String> tensiones = (List<String>) doc.get("voltajes");
+                        if (tensiones != null) tensionesSet.addAll(tensiones);
+                    }
+                    List<String> opciones = new ArrayList<>(tensionesSet);
+                    opciones.add(0, "Todos");
+
+                    ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                            requireContext(),
+                            android.R.layout.simple_dropdown_item_1line,
+                            opciones
+                    );
+                    spTensionDialog.setAdapter(adapter);
+                });
+    }
+    private void mostrarDatePickerDialog() {
+        DatePickerDialog dialog = new DatePickerDialog(requireActivity(),
+                (view, year, month, dayOfMonth) -> {
+                    calendario.set(year, month, dayOfMonth);
+                    SimpleDateFormat sdf = new SimpleDateFormat("EEEE, d 'de' MMMM 'de' yyyy", new Locale("es", "ES"));
+                    etFechaDialog.setText(sdf.format(calendario.getTime()));
+                },
+                calendario.get(Calendar.YEAR),
+                calendario.get(Calendar.MONTH),
+                calendario.get(Calendar.DAY_OF_MONTH));
+        dialog.show();
+    }
+
+    private void aplicarFiltrosDesdeDialogo() {
+        String subestacion = spSubestacionDialog.getText().toString().trim();
+        String tension = spTensionDialog.getText().toString().trim();
+        String fecha = etFechaDialog.getText().toString().trim();
+
+        subestacion = ("Todos".equalsIgnoreCase(subestacion) || subestacion.isEmpty()) ? null : subestacion;
+        tension = ("Todos".equalsIgnoreCase(tension) || tension.isEmpty()) ? null : tension;
+        fecha = (fecha.isEmpty()) ? null : fecha;
+
+        cargarFormularios(subestacion, tension, fecha);
+
+        if (filtroDialog != null && filtroDialog.isShowing()) {
+            filtroDialog.dismiss();
+        }
+        Toast.makeText(requireContext(), "Filtrando...", Toast.LENGTH_SHORT).show();
+    }
+
+    private String capitalizeWords(String input) {
+        if (input == null || input.isEmpty()) return input;
+        return Arrays.stream(input.split("_"))
+                .map(word -> word.substring(0, 1).toUpperCase() + word.substring(1).toLowerCase())
+                .collect(Collectors.joining(" "));
+    }
+
+    private void cargarFormularios(String subestacion, String tension, String fecha) {
+        Query query = db.collection("formularios")
+                .whereEqualTo("aprobado", false);
+        if (subestacion != null) {
+            query = query.whereEqualTo("lugar", lugaresMapping.get(subestacion));
+        }
+        if (tension != null) {
+            query = query.whereEqualTo("tension", tension);
+        }
+        if (fecha != null) {
+            try {
+                SimpleDateFormat sdf = new SimpleDateFormat("EEEE, d 'de' MMMM 'de' yyyy", new Locale("es", "ES"));
+                Date fechaFiltro = sdf.parse(fecha);
+                Calendar cal = Calendar.getInstance();
+                cal.setTime(fechaFiltro);
+                cal.set(Calendar.HOUR_OF_DAY, 0);
+                cal.set(Calendar.MINUTE, 0);
+                Date startDate = cal.getTime();
+                cal.set(Calendar.HOUR_OF_DAY, 23);
+                cal.set(Calendar.MINUTE, 59);
+                Date endDate = cal.getTime();
+                query = query.whereGreaterThanOrEqualTo("fechaSeleccionada", startDate)
+                        .whereLessThanOrEqualTo("fechaSeleccionada", endDate);
+            } catch (Exception e) {
+                Toast.makeText(getContext(), "Formato de fecha inválido", Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
+        query.get().addOnSuccessListener(querySnapshot -> {
+            if (!isAdded()) return;
+            formularioModelos.clear();
+            for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                FormularioModelo form = doc.toObject(FormularioModelo.class);
+                if (form != null) {
+                    form.setId(doc.getId()); // <--- Usar doc.getId() en lugar de getReference().getPath()
+                    form.setRef(doc.getReference());
+                    formularioModelos.add(form);
+                }
+            }
+            formularioAdapter.restaurarSelecciones(selectedFormIds); // <--- Restaurar ANTES de notificar
+            formularioAdapter.notifyDataSetChanged();
+
+            if (formularioModelos.isEmpty() && isAdded()) {
+                Toast.makeText(getContext(), "No hay formularios pendientes", Toast.LENGTH_SHORT).show();
+            }
+        }).addOnFailureListener(e -> {
+            if (isAdded()) {
+                Toast.makeText(getContext(), "Error al cargar formularios", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putStringArrayList("selectedFormIds", new ArrayList<>(selectedFormIds));
+    }
+
+    @Override
+    public void onViewStateRestored(@Nullable Bundle savedInstanceState) {
+        super.onViewStateRestored(savedInstanceState);
+        if (savedInstanceState != null) {
+            selectedFormIds = savedInstanceState.getStringArrayList("selectedFormIds");
+            formularioAdapter.restaurarSelecciones(selectedFormIds);
+            actualizarVisibilidadBotonReporte();
+        }
+    }
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (filtroDialog != null && filtroDialog.isShowing()) {
+            filtroDialog.dismiss();
+        }
+    }
+    private void generarReporte() {
+        if (selectedFormIds.isEmpty()) {
+            Toast.makeText(getContext(), "Seleccione al menos un formulario", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        GenerarReporteFragment fragment = new GenerarReporteFragment();
+        Bundle args = new Bundle();
+        args.putStringArrayList("formIds", new ArrayList<>(selectedFormIds));
+        args.putString("dniSupervisor", dniSupervisor);
+        args.putString("nombreSupervisor", nombreSupervisor);
+        fragment.setArguments(args);
+
+        getActivity().getSupportFragmentManager().beginTransaction()
+                .replace(R.id.fragment_container, fragment)
+                .addToBackStack("generar_reporte") // Añadir al back stack
+                .commit();
     }
 }

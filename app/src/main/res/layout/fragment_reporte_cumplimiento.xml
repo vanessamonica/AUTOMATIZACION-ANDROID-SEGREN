@@ -5,62 +5,20 @@
     android:layout_height="match_parent"
     android:background="#f0f0f0">
 
-    <!-- FAB Filtro flotante -->
-    <!-- Ajustar las constraints y márgenes -->
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fabFiltro"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="32dp"
-        android:layout_marginTop="32dp"
-        android:contentDescription="TODO"
-        android:elevation="8dp"
-        android:src="@drawable/baseline_filter_list_alt_24"
-        app:backgroundTint="@color/primary_color"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <androidx.cardview.widget.CardView
-        android:id="@+id/cardRecycler"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="0dp"
-        app:layout_constraintBottom_toTopOf="@+id/btnGenerarReporte"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerFormularios"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:padding="8dp" />
-
-    </androidx.cardview.widget.CardView>
-
-    <!-- Botón Generar Reporte -->
-    <Button
-        android:id="@+id/btnGenerarReporte"
-        style="@style/Widget.AppCompat.Button.Colored"
+    <FrameLayout
+        android:id="@+id/fragment_container"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:backgroundTint="@color/primary_color"
-        android:text="Generar Reporte"
-        android:visibility="gone"
+        android:layout_height="0dp"
         app:layout_constraintBottom_toTopOf="@+id/bottomButtons"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"/>
 
-    <!-- Botones de filtro fijos -->
     <LinearLayout
         android:id="@+id/bottomButtons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@android:color/white"
         android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintBottom_toBottomOf="parent">
 
         <Button
             android:id="@+id/btnPendientes"
@@ -69,7 +27,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Pendientes"
-            android:textColor="@color/primary_color" />
+            android:textColor="@color/primary_color"/>
 
         <Button
             android:id="@+id/btnAprobados"
@@ -78,8 +36,6 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Aprobados"
-            android:textColor="@color/primary_color" />
-
+            android:textColor="@color/primary_color"/>
     </LinearLayout>
-
 </androidx.constraintlayout.widget.ConstraintLayout>
