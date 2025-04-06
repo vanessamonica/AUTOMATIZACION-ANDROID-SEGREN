@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="4dp"
+    android:layout_margin="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Nombre y Apellidos -->
+        <TextView
+            android:id="@+id/tvNombreFirma"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Nombre Apellido"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary"/>
+
+        <!-- DNI -->
+        <TextView
+            android:id="@+id/tvDniFirma"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="DNI: "
+            android:textSize="14sp"
+            android:textColor="@color/text_secondary"
+/>
+
+        <!-- Fecha y Lugar en una fila -->
+        <TextView
+            android:id="@+id/tvFechaFirma"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Fecha: "
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvLugarFirma"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Lugar: "
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <!-- Tensión -->
+        <TextView
+            android:id="@+id/tvTensionFirma"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tensión: "
+            android:textSize="14sp"
+            android:textColor="@color/text_secondary"
+            android:layout_marginTop="4dp"/>
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

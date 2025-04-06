@@ -2,7 +2,7 @@ package com.example.trabajo.operarios.modelos;
 
 import java.util.ArrayList;
 
-public class FormularioModelo {
+public class FormularioSmallModelo {
     private String dni;
     private String nombres;
     private String apellidos;

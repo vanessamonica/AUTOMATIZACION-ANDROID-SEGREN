@@ -13,11 +13,9 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
-
-import java.text.Normalizer;
-
 import android.provider.Settings;
 import android.util.Base64;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -35,11 +33,15 @@ import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.trabajo.operarios.OperadorActivity;
 import com.example.trabajo.R;
+import com.example.trabajo.dataset.DataRepository;
+import com.example.trabajo.operarios.OperadorActivity;
 import com.example.trabajo.operarios.ViewModelOperador;
-import com.example.trabajo.operarios.modelos.FormularioModelo;
+import com.example.trabajo.operarios.modelos.FormularioSmallModelo;
+import com.example.trabajo.utils.ImageUtils;
+import com.example.trabajo.utils.ProgressDialogManager;
 import com.github.gcacace.signaturepad.views.SignaturePad;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.io.ByteArrayOutputStream;
@@ -50,8 +52,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-
-import com.google.firebase.firestore.FieldValue;
 
 public class PhotoSignatureFragment extends DialogFragment {
 
@@ -67,7 +67,7 @@ public class PhotoSignatureFragment extends DialogFragment {
     private Date fecha;
     private java.util.ArrayList<String> eppSeleccionados;
 
-    private FirebaseFirestore db;
+//    private FirebaseFirestore db;
 
     // Launcher para tomar foto
     private ActivityResultLauncher<Intent> takePictureLauncher;
@@ -93,23 +93,9 @@ public class PhotoSignatureFragment extends DialogFragment {
         );
 
         viewModelOperador = new ViewModelProvider(requireActivity()).get(ViewModelOperador.class);
+//        db = FirebaseFirestore.getInstance();
 
-        db = FirebaseFirestore.getInstance();
-
-        // Recuperar datos del Bundle
-//        Bundle bundle = getArguments();
-//        if (bundle != null) {
-//            dni = bundle.getString("dni");
-//            nombres = bundle.getString("nombres");
-//            apellidos = bundle.getString("apellidos");
-//            lugar = bundle.getString("lugar");
-//            tension = bundle.getString("tension");
-//            long fechaMillis = bundle.getLong("fecha", 0);
-//            fecha = new Date(fechaMillis);
-//            eppSeleccionados = bundle.getStringArrayList("epp");
-//        }
-
-        FormularioModelo formularioModelo = viewModelOperador.getFormularioEntity();
+        FormularioSmallModelo formularioModelo = viewModelOperador.getFormularioEntity();
         if (formularioModelo != null) {
             dni = formularioModelo.getDni();
             nombres = formularioModelo.getNombres();
@@ -191,94 +177,6 @@ public class PhotoSignatureFragment extends DialogFragment {
 
     }
 
-    /*
-    @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_photo_signature, container, false);
-        db = FirebaseFirestore.getInstance();
-
-        // Recuperar datos del Bundle
-        Bundle bundle = getArguments();
-        if (bundle != null) {
-            dni = bundle.getString("dni");
-            nombres = bundle.getString("nombres");
-            apellidos = bundle.getString("apellidos");
-            lugar = bundle.getString("lugar");
-            tension = bundle.getString("tension");
-            long fechaMillis = bundle.getLong("fecha", 0);
-            fecha = new Date(fechaMillis);
-            eppSeleccionados = bundle.getStringArrayList("epp");
-        }
-
-        imageViewPhoto = view.findViewById(R.id.imageViewPhoto);
-        signaturePad = view.findViewById(R.id.signaturePad);
-        btnTakePhoto = view.findViewById(R.id.btnTakePhoto);
-        btnClearSignature = view.findViewById(R.id.btnClearSignature);
-        btnGuardar = view.findViewById(R.id.btnGuardar);
-
-        // Botón para borrar la firma
-        btnClearSignature.setOnClickListener(v -> signaturePad.clear());
-
-        // Evitar guardar el estado de estas vistas para no serializar el Bitmap
-        imageViewPhoto.setSaveEnabled(false);
-        signaturePad.setSaveEnabled(false);
-
-        // Configurar SignaturePad con fondo distintivo
-        signaturePad.setPenColor(Color.BLACK);
-        signaturePad.setBackgroundColor(Color.parseColor("#FFF3E0")); // Fondo naranja claro
-
-        // Registrar launcher para tomar foto
-        takePictureLauncher = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(),
-                (ActivityResult result) -> {
-                    if (result.getResultCode() == Activity.RESULT_OK) {
-                        // Intentamos obtener el thumbnail si está presente
-                        if (result.getData() != null && result.getData().getExtras() != null &&
-                                result.getData().getExtras().containsKey("data")) {
-                            photoBitmap = (Bitmap) result.getData().getExtras().get("data");
-                        }
-                        // Si no se obtuvo el thumbnail (usando EXTRA_OUTPUT), cargar desde el archivo
-                        if (photoBitmap == null && currentPhotoPath != null) {
-                            try {
-                                Uri photoURI = FileProvider.getUriForFile(requireContext(),
-                                        "com.example.trabajo.fileprovider", new File(currentPhotoPath));
-                                photoBitmap = MediaStore.Images.Media.getBitmap(requireActivity().getContentResolver(), photoURI);
-                                // Corregir la orientación para que se muestre tal como fue tomada
-                                photoBitmap = fixOrientation(photoBitmap, currentPhotoPath);
-                            } catch (IOException e) {
-                                e.printStackTrace();
-                                Toast.makeText(getActivity(), "Error al cargar la imagen", Toast.LENGTH_SHORT).show();
-                            }
-                        }
-                        if (photoBitmap != null) {
-                            imageViewPhoto.setImageBitmap(photoBitmap);
-                            imageViewPhoto.setVisibility(View.VISIBLE);
-                            imageViewPhoto.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                        } else {
-                            Toast.makeText(getActivity(), "No se pudo obtener la foto", Toast.LENGTH_SHORT).show();
-                        }
-                    }
-                }
-        );
-
-        // Registrar launcher para solicitar permiso de cámara
-        requestCameraPermissionLauncher = registerForActivityResult(
-                new ActivityResultContracts.RequestPermission(),
-                granted -> {
-                    if (granted) {
-                        launchCamera();
-                    } else {
-                        Toast.makeText(getActivity(), "El permiso de cámara es obligatorio para tomar foto", Toast.LENGTH_SHORT).show();
-                    }
-                }
-        );
-
-        btnTakePhoto.setOnClickListener(v -> checkCameraPermissionAndTakePhoto());
-        btnGuardar.setOnClickListener(v -> guardarFormularioCompleto());
-
-        return view;
-    }
-*/
     private Bitmap fixOrientation(Bitmap bitmap, String photoPath) throws IOException {
         ExifInterface exif = new ExifInterface(photoPath);
         int orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
@@ -343,6 +241,12 @@ public class PhotoSignatureFragment extends DialogFragment {
         File storageDir = requireActivity().getExternalFilesDir(Environment.DIRECTORY_PICTURES);
         File image = File.createTempFile(imageFileName, ".jpg", storageDir);
         currentPhotoPath = image.getAbsolutePath();
+
+        // Obtener el tamaño del archivo en bytes y convertir a MB
+        long fileSizeInBytes = image.length();
+        double fileSizeInMB = fileSizeInBytes / (1024.0);
+        Log.d("PhotoSignature", "El tamaño del archivo es: " + fileSizeInMB + " MB");
+
         return image;
     }
 
@@ -361,16 +265,20 @@ public class PhotoSignatureFragment extends DialogFragment {
             Bitmap compressedBitmap = BitmapFactory.decodeFile(compressedImageFile.getAbsolutePath());
 
             // 3. Convertir a Base64
-            ByteArrayOutputStream photoStream = new ByteArrayOutputStream();
-            compressedBitmap.compress(Bitmap.CompressFormat.JPEG, 80, photoStream);
+            ByteArrayOutputStream photoStream = ImageUtils.compressImage(compressedBitmap);
             String photoBase64 = Base64.encodeToString(photoStream.toByteArray(), Base64.DEFAULT);
+//            ByteArrayOutputStream photoStream = new ByteArrayOutputStream();
+//            compressedBitmap.compress(Bitmap.CompressFormat.JPEG, 60, photoStream);// 60% calidad
+//            String photoBase64 = Base64.encodeToString(photoStream.toByteArray(), Base64.DEFAULT);
 
 
             // Convertir firma a Base64
-            Bitmap firmaBitmap = signaturePad.getSignatureBitmap();
-            ByteArrayOutputStream firmaStream = new ByteArrayOutputStream();
-            firmaBitmap.compress(Bitmap.CompressFormat.JPEG, 70, firmaStream); // 70% calidad
+            ByteArrayOutputStream firmaStream = ImageUtils.compressImage(signaturePad.getSignatureBitmap());
             String firmaBase64 = Base64.encodeToString(firmaStream.toByteArray(), Base64.DEFAULT);
+//            Bitmap firmaBitmap = signaturePad.getSignatureBitmap();
+//            ByteArrayOutputStream firmaStream = new ByteArrayOutputStream();
+//            firmaBitmap.compress(Bitmap.CompressFormat.JPEG, 60, firmaStream); // 60% calidad
+//            String firmaBase64 = Base64.encodeToString(firmaStream.toByteArray(), Base64.DEFAULT);
 
             String deviceId = Settings.Secure.getString(getActivity().getContentResolver(), Settings.Secure.ANDROID_ID);
 
@@ -390,49 +298,46 @@ public class PhotoSignatureFragment extends DialogFragment {
             formulario.put("deviceId", deviceId);
             formulario.put("aprobado", false);
 
-            db.collection("formularios")
-                    .add(formulario)
-                    .addOnSuccessListener(documentReference -> {
-                        Toast.makeText(getActivity(), "Datos guardados correctamente ✅", Toast.LENGTH_SHORT).show();
-//                    Intent intent = new Intent(getActivity(), OperariosActivity.class);
-//                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-//                    startActivity(intent);
-                        Intent intent = new Intent(getActivity(), OperadorActivity.class);
-                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                        startActivity(intent);
-                    })
-                    .addOnFailureListener(e -> {
-                        Toast.makeText(getActivity(), "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            DataRepository.getInstance().guardarFormulario(requireContext(), formulario, new DataRepository.OnFormularioSavedListener() {
+                @Override
+                public void onFormularioSaved() {
+                    ProgressDialogManager.getInstance().dismissProgressDialog();
+                    Toast.makeText(getActivity(), "Datos guardados correctamente ✅", Toast.LENGTH_SHORT).show();
+                    Intent intent = new Intent(getActivity(), OperadorActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                    startActivity(intent);
+                }
 
-                    });
-
-        /*
-            db.collection("subestaciones")
-                    .document(normalizeString(lugar).toUpperCase())
-                    .collection("formularios")
-                    .add(formulario)
-                    .addOnSuccessListener(documentReference -> {
-                        Toast.makeText(getActivity(), "Datos guardados correctamente ✅", Toast.LENGTH_SHORT).show();
-//                    Intent intent = new Intent(getActivity(), OperariosActivity.class);
-//                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-//                    startActivity(intent);
-                        Intent intent = new Intent(getActivity(), OperadorActivity.class);
-                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                        startActivity(intent);
-                    })
-                    .addOnFailureListener(e -> {
-                        Toast.makeText(getActivity(), "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                    });
-            */
+                @Override
+                public void onError(String error) {
+                    ProgressDialogManager.getInstance().dismissProgressDialog();
+                    Toast.makeText(getActivity(), "Error: " + error, Toast.LENGTH_LONG).show();
+                }
+            });
+//            ProgressDialogManager.getInstance().showProgressDialog(requireContext(),"Guardando datos ...");
+//            db.collection("formularios")
+//                    .add(formulario)
+//                    .addOnSuccessListener(documentReference -> {
+//                        ProgressDialogManager.getInstance().dismissProgressDialog();
+//                        Toast.makeText(getActivity(), "Datos guardados correctamente ✅", Toast.LENGTH_SHORT).show();
+//                        Intent intent = new Intent(getActivity(), OperadorActivity.class);
+//                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+//                        startActivity(intent);
+//                    })
+//                    .addOnFailureListener(e -> {
+//                        ProgressDialogManager.getInstance().dismissProgressDialog();
+//                        Toast.makeText(getActivity(), "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+//
+//                    });
 
         } catch (IOException e) {
             Toast.makeText(getActivity(), "Error comprimiendo imagen: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
-    private String normalizeString(String s) {
-        if (s == null) return "";
-        return Normalizer.normalize(s.trim(), Normalizer.Form.NFD)
-                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
-    }
+//    private String normalizeString(String s) {
+//        if (s == null) return "";
+//        return Normalizer.normalize(s.trim(), Normalizer.Form.NFD)
+//                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
+//    }
 }

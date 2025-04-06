@@ -17,9 +17,12 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
+import com.example.trabajo.modelos.LugarModel;
 import com.example.trabajo.normas.NormasActivity;
 import com.example.trabajo.operarios.OperadorActivity;
+import com.example.trabajo.operarios.ViewModelOperador;
 import com.example.trabajo.supervisores.SupervisorActivity;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.FirebaseApp;
@@ -30,15 +33,18 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreSettings;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+
 public class MainActivity extends AppCompatActivity {
 
     private Spinner spinnerRol;
     private FirebaseFirestore db;
     private boolean isSpinnerInitialized = false;
-
     private static final int PERMISSION_REQUEST_CODE = 123;
     private String currentRole = "";
-
+    private ViewModelBase viewModelBase;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,6 +71,9 @@ public class MainActivity extends AppCompatActivity {
         TextView txtLinkInformacion = findViewById(R.id.txtLinkInformacion);
         ImageButton btnLogin = findViewById(R.id.btnLogin);
 
+        // Inicializar el ViewModel
+        viewModelBase = new ViewModelProvider(this).get(ViewModelBase.class);
+
         // Configurar spinner
         // Datos para el Spinner
         String[] options = {"--Seleccione--", "Supervisor", "Operador"};
@@ -73,11 +82,6 @@ public class MainActivity extends AppCompatActivity {
                 R.layout.spinner_item, // Layout para item seleccionado
                 options
         );
-//        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-//                this,
-//                R.array.roles_array,
-//                R.layout.spinner_item // Layout para item seleccionado
-//        );
 
         adapter.setDropDownViewResource(R.layout.spinner_dropdown_item); // Layout para dropdown
         spinnerRol.setAdapter(adapter);
@@ -89,15 +93,6 @@ public class MainActivity extends AppCompatActivity {
 //                if (!isSpinnerInitialized) {
 //                    isSpinnerInitialized = true;
 //                    return;
-//                }
-
-//                String selectedRole = parent.getItemAtPosition(position).toString();
-//
-//                if (selectedRole.equals("Supervisores")) {
-//                    mostrarDialogoLogin();
-//                } else if (selectedRole.equals("Operarios")) {
-////                    startActivity(new Intent(MainActivity.this, OperariosActivity.class));
-//                    startActivity(new Intent(MainActivity.this, OperadorActivity.class));
 //                }
 
                 currentRole = parent.getItemAtPosition(position).toString();
@@ -119,9 +114,6 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-//        btnNorma.setOnClickListener(v -> {
-//            startActivity(new Intent(MainActivity.this, NormasActivity.class));
-//        });
 
         txtLinkInformacion.setOnClickListener(v -> {
             startActivity(new Intent(MainActivity.this, NormasActivity.class));
@@ -136,6 +128,8 @@ public class MainActivity extends AppCompatActivity {
                         Log.e("Auth", "Error de autenticación", task.getException());
                     }
                 });
+
+
     }
 
     @Override
@@ -222,4 +216,6 @@ public class MainActivity extends AppCompatActivity {
             }
         }
     }
+
+
 }

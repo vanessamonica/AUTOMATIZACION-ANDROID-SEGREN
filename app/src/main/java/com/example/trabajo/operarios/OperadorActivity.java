@@ -1,7 +1,6 @@
 package com.example.trabajo.operarios;
 
 import android.os.Bundle;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,25 +13,20 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.trabajo.FormularioModelo;
 import com.example.trabajo.R;
+import com.example.trabajo.ViewModelBase;
+import com.example.trabajo.dataset.DataRepository;
 import com.example.trabajo.operarios.formulario.FormularioFragment;
-import com.example.trabajo.supervisores.adapters.FormularioAdapter;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
-import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class OperadorActivity extends AppCompatActivity {
     private RecyclerView recyclerView;
-    private FormularioAdapter adapter;
-    private FirebaseFirestore db;
+    private FormOperadorAdapter adapter;
     private List<FormularioModelo> formularioModelos = new ArrayList<>();
     private ViewModelOperador viewModelOperador;
+    private ViewModelBase viewModelBase;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,11 +41,10 @@ public class OperadorActivity extends AppCompatActivity {
 
         // Inicializar el ViewModel
         viewModelOperador = new ViewModelProvider(this).get(ViewModelOperador.class);
+        viewModelBase = new ViewModelProvider(this).get(ViewModelBase.class);
 
         // Configurar el listener para LiveData
         viewModelOperador.getFragment().observe(this, dialogFragment -> {
-            // Mostrar el mensaje en un Toast
-            //Toast.makeText((Context) this, message, Toast.LENGTH_SHORT).show();
             dialogFragment.show(getSupportFragmentManager(), "popup_fragment");
         });
 
@@ -61,67 +54,51 @@ public class OperadorActivity extends AppCompatActivity {
             popupFragment.show(getSupportFragmentManager(), "popup_fragment");
         });
 
-
         recyclerView = findViewById(R.id.rcvFormularios);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        db = FirebaseFirestore.getInstance();
         cargarDatos();
-
 
     }
 
     private void cargarDatos() {
-        ExecutorService executorService = Executors.newSingleThreadExecutor();
-        executorService.execute(() -> {
-            //db.collectionGroup("formularios")
-            db.collection("formularios")
-                    .orderBy("fechaCreacion", Query.Direction.DESCENDING) // Ordenar por fecha descendente
-                    .get()
-                    .addOnCompleteListener(task -> {
-                        if (task.isSuccessful()) {
-                            formularioModelos.clear();
-                            for (QueryDocumentSnapshot document : task.getResult()) {
-                                FormularioModelo form = document.toObject(FormularioModelo.class);
-                                form.setId(document.getId());
-                                formularioModelos.add(form);
-                            }
-                            adapter = new FormularioAdapter(formularioModelos, false, null, true);
-                            recyclerView.setAdapter(adapter);
-                        } else {
-                            Toast.makeText(this, "Error al cargar datos", Toast.LENGTH_SHORT).show();
-                        }
-                    }).addOnFailureListener(error ->{
-                        error.printStackTrace();
-                    });
-        });
+        DataRepository.getInstance().cargarOperadorFormularios(this, formularioModelos, recyclerView);
+        DataRepository.getInstance().loadLugaresTension(this, viewModelBase);
     }
-
-    private void handleQueryResult(QuerySnapshot querySnapshot) {
-        // Lógica para manejar los resultados de la consulta
-        System.out.println("Número de documentos encontrados: " + querySnapshot.size());
-        querySnapshot.forEach(document -> {
-            System.out.println("Datos: " + document.getData());
-        });
-    }
-
 //    private void cargarDatos() {
-//        db.collectionGroup("formularios")
-//                .get()
-//                .addOnCompleteListener(task -> {
-//                    if (task.isSuccessful()) {
-//                        formularios.clear();
-//                        for (QueryDocumentSnapshot document : task.getResult()) {
-//                            Formulario form = document.toObject(Formulario.class);
-//                            form.setId(document.getId());
-//                            formularios.add(form);
+//        ExecutorService executorService = Executors.newSingleThreadExecutor();
+//        executorService.execute(() -> {
+//            ProgressDialogManager.getInstance().showProgressDialog(this, "Cargando datos ...");
+//            db.collection("formularios")
+//                    .orderBy("fechaCreacion", Query.Direction.DESCENDING) // Ordenar por fecha descendente
+//                    .get()
+//                    .addOnCompleteListener(task -> {
+//                        if (task.isSuccessful()) {
+//                            formularioModelos.clear();
+//                            for (QueryDocumentSnapshot document : task.getResult()) {
+//                                FormularioModelo form = document.toObject(FormularioModelo.class);
+//                                form.setId(document.getId());
+//                                formularioModelos.add(form);
+//                            }
+//                            adapter = new FormularioAdapter(formularioModelos, false, null, true);
+//                            recyclerView.setAdapter(adapter);
+//                        } else {
+//                            Toast.makeText(this, "Error al cargar datos", Toast.LENGTH_SHORT).show();
 //                        }
-//                        // Instanciar adaptador con null como listener
-//                        adapter = new FormularioAdapter(formularios, false, null, true); // Modo aprobados
-//                        recyclerView.setAdapter(adapter);
-//                    } else {
-//                        Toast.makeText(this, "Error al cargar datos", Toast.LENGTH_SHORT).show();
-//                    }
-//                });
+//                        ProgressDialogManager.getInstance().dismissProgressDialog();
+//                    }).addOnFailureListener(error -> {
+//                        error.printStackTrace();
+//                        ProgressDialogManager.getInstance().dismissProgressDialog();
+//                    });
+//        });
 //    }
+
+//    private void handleQueryResult(QuerySnapshot querySnapshot) {
+//        // Lógica para manejar los resultados de la consulta
+//        System.out.println("Número de documentos encontrados: " + querySnapshot.size());
+//        querySnapshot.forEach(document -> {
+//            System.out.println("Datos: " + document.getData());
+//        });
+//    }
+
 }

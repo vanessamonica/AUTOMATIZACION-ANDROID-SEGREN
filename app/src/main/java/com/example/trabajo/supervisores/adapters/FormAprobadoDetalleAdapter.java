@@ -11,16 +11,16 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.trabajo.FormularioModelo;
 import com.example.trabajo.R;
+import com.example.trabajo.utils.CalendarUtils;
 
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
-public class FormularioAprobadoAdapter extends RecyclerView.Adapter<FormularioAprobadoAdapter.ViewHolder> {
+//Adapter detalle de la aprobacion. El detalle es los formularios que fueron aprobados.
+public class FormAprobadoDetalleAdapter extends RecyclerView.Adapter<FormAprobadoDetalleAdapter.ViewHolder> {
     private List<FormularioModelo> formularioModelos;
 
-    public FormularioAprobadoAdapter(List<FormularioModelo> formularioModelos) {
+    public FormAprobadoDetalleAdapter(List<FormularioModelo> formularioModelos) {
         this.formularioModelos = formularioModelos;
     }
 
@@ -41,8 +41,10 @@ public class FormularioAprobadoAdapter extends RecyclerView.Adapter<FormularioAp
 
         Date fecha = form.getFechaSeleccionada(); // or form.getFechaSeleccionada()
         if (fecha != null) {
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
-            holder.tvFecha.setText("Fecha y hora: " + sdf.format(fecha));
+//            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+            holder.tvFecha.setText("Fecha: " + CalendarUtils.getShortDate(fecha));
+//            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
+//            holder.tvFecha.setText("Fecha y hora: " + sdf.format(fecha));
         } else {
             holder.tvFecha.setText("Fecha: -");
         }

@@ -4,7 +4,6 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.AsyncTask;
 import android.text.TextUtils;
-import android.text.format.DateFormat;
 import android.util.Base64;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -19,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.trabajo.FormularioModelo;
 import com.example.trabajo.R;
+import com.example.trabajo.utils.CalendarUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +42,7 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
 
     public interface OnFormularioSelectListener {
         void onFormularioSelected(String formId, boolean selected);
+
         boolean isFormularioSelected(String formId);
     }
 
@@ -59,7 +60,7 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
 
     public void restaurarSelecciones(List<String> selecciones) {
         this.selectedIds.clear();
-        if(selecciones != null) {
+        if (selecciones != null) {
             this.selectedIds.addAll(selecciones);
         }
         notifyDataSetChanged();
@@ -82,7 +83,7 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
         holder.checkBox.setChecked(selectedIds.contains(form.getId()));
         // Configuración de fecha
         if (form.getFechaSeleccionada() != null) {
-            String fechaStr = DateFormat.format("EEEE, d 'de' MMMM 'de' yyyy", form.getFechaSeleccionada()).toString();
+            String fechaStr = CalendarUtils.getShortDate(form.getFechaSeleccionada());
             holder.tvFecha.setText("Fecha: " + fechaStr);
         } else {
             holder.tvFecha.setText("Fecha: -");

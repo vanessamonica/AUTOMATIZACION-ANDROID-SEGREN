@@ -5,14 +5,16 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.example.trabajo.operarios.modelos.FormularioModelo;
+import com.example.trabajo.operarios.modelos.FormularioSmallModelo;
+
+import java.util.ArrayList;
 
 public class ViewModelOperador extends ViewModel {
 
     // LiveData para observar cambios
     private final MutableLiveData<DialogFragment> _nextFragment = new MutableLiveData<>();
 //    private final MutableLiveData<FormularioEntity> _formularioEntity = new MutableLiveData<>();
-    private FormularioModelo _formularioModelo;
+    private FormularioSmallModelo _formularioModelo;
 
     // Método para disparar un evento
     public void goFragment(DialogFragment dialogFragment) {
@@ -24,12 +26,22 @@ public class ViewModelOperador extends ViewModel {
         return _nextFragment;
     }
 
-    public void setFormularioEntity(FormularioModelo formularioModelo) {
+    public void setFormularioEntity(FormularioSmallModelo formularioModelo) {
         this._formularioModelo = formularioModelo;
     }
 
-    public FormularioModelo getFormularioEntity() {
+    public FormularioSmallModelo getFormularioEntity() {
         return _formularioModelo;
+    }
+
+    private final MutableLiveData<ArrayList<String>> selectedEpp = new MutableLiveData<>(new ArrayList<>());
+
+    public LiveData<ArrayList<String>> getSelectedEpp() {
+        return selectedEpp;
+    }
+
+    public void setSelectedEpp(ArrayList<String> selection) {
+        selectedEpp.setValue(selection);
     }
 
 }

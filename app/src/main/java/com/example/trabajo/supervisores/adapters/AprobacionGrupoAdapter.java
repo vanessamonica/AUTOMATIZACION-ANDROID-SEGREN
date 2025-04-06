@@ -98,7 +98,7 @@ public class AprobacionGrupoAdapter extends RecyclerView.Adapter<AprobacionGrupo
                     formularioModelos.add(form);
                 }
             }
-            FormularioAprobadoAdapter detalleAdapter = new FormularioAprobadoAdapter(formularioModelos);
+            FormAprobadoDetalleAdapter detalleAdapter = new FormAprobadoDetalleAdapter(formularioModelos);
             holder.recyclerDetalle.setAdapter(detalleAdapter);
             holder.recyclerDetalle.setVisibility(View.VISIBLE);
         });
