@@ -1,0 +1,5 @@
+Nivel de Tensión (RMS, Fase a Fase)|Categoría (NFPA 70E)|EPP según OSHA
+50 V – 240 V|1|Casco, gafas de seguridad, guantes dieléctricos.
+240 V – 600 V|2|Traje ignífugo, guantes dieléctricos, protección ocular y facial.
+601 V – 15 kV|3|Traje completo ignífugo, guantes dieléctricos, capucha para arco eléctrico.
+15.1 kV – 36 kV|4|Traje ignífugo (> 40 cal/cm²), botas dieléctricas, capucha completa con visor contra arco.

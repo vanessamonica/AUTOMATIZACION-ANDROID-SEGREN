@@ -8,7 +8,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.trabajo.FormularioModelo;
+import com.example.trabajo.modelos.FormularioModelo;
 import com.example.trabajo.R;
 import com.example.trabajo.utils.CalendarUtils;
 
@@ -35,7 +35,7 @@ public class FormularioSelecionadoAdapter extends RecyclerView.Adapter<Formulari
         FormularioModelo item = itemList.get(position);
         holder.tvNombreFirma.setText(item.getNombres() + " " + item.getApellidos());
         holder.tvDniFirma.setText("DNI: "+item.getDni());
-        holder.tvFechaFirma.setText("Fecha: "+ CalendarUtils.getShortDate(item.getFechaSeleccionada()));
+        holder.tvFechaFirma.setText("Fecha: "+ CalendarUtils.datetimeToString(item.getFechaSeleccionada()));
         holder.tvLugarFirma.setText("Lugar: "+item.getLugar());
         holder.tvTensionFirma.setText("Tension: "+item.getTension());
     }

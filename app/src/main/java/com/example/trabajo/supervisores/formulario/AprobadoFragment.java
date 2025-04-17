@@ -68,7 +68,7 @@ public class AprobadoFragment extends Fragment {
                         Map<String, Object> data = doc.getData();
                         data.put("numero_secuencia", totalDocumentos - contador + 1);
                         contador++;
-                        data.put("fecha_aprobacion", CalendarUtils.getShortDatetime((com.google.firebase.Timestamp) data.get("fecha")));
+                        data.put("fecha_aprobacion", CalendarUtils.timestampToString((com.google.firebase.Timestamp) data.get("fecha")));
                         grupos.add(data);
                     }
                     aprobacionAdapter.actualizarDatos(grupos);

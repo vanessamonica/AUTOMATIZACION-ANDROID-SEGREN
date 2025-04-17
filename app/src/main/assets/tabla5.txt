@@ -1,0 +1,5 @@
+Definiciones Clave
+1. Frontera de Relámpago de Arco: Se utiliza para determinar la energía incidente que podría afectar al trabajador. Es la distancia mínima a la cual se necesita protección contra el arco eléctrico.
+2. Frontera de Aproximación Limitada: Área donde solo puede ingresar personal cualificado y autorizado debido al riesgo de contacto accidental.
+3. Frontera de Aproximación Restringida: Zona más cercana al equipo energizado, donde existe un riesgo significativo de contacto directo. Solo personal cualificado con herramientas y equipos adecuados puede ingresar.
+4. Zona Energizada (Contacto Directo): Área de trabajo donde se requiere una estricta planificación y desenergización siempre que sea posible.

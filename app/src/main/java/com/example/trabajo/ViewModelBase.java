@@ -9,8 +9,6 @@ import java.util.List;
 
 public class ViewModelBase extends ViewModel {
     private HashMap<String,List<String>> lugarTensiones;
-//    private List<LugarModel> lugarTensiones;
-
     public HashMap<String, List<String>> getLugarTensiones() {
         return lugarTensiones;
     }
@@ -19,12 +17,4 @@ public class ViewModelBase extends ViewModel {
         this.lugarTensiones = lugarTensiones;
     }
 
-//
-//    public List<LugarModel> getLugarTensiones() {
-//        return lugarTensiones;
-//    }
-//
-//    public void setLugarTensiones(List<LugarModel> lugarTensiones) {
-//        this.lugarTensiones = lugarTensiones;
-//    }
 }

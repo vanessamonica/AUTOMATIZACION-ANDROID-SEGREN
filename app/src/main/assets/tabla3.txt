@@ -1,0 +1,6 @@
+Clase de Guante|Máximo Voltaje de Uso (AC)|Aplicación Común
+Clase 0|Hasta 1,000 V|Trabajos en baja tensión (<600 V).
+Clase 1|Hasta 7,500 V|Trabajos de media tensión (<15 kV).
+Clase 2|Hasta 17,000 V|Sistemas de media tensión (>15 kV).
+Clase 3|Hasta 26,500 V|Alta tensión (<36 kV).
+Clase 4|Hasta 36,000 V|Alta tensión (>36 kV y superiores).

@@ -1,0 +1,8 @@
+Nivel de Tensión (RMS, Fase a Fase)|Distancia de Protección contra Arco Eléctrico
+50 V – 240 V|120 cm (4 pies)
+240 V – 600 V|120 cm (4 pies)
+601 V – 15 kV|1.2 m (4 pies)
+15.1 kV – 36 kV|1.5 m (5 pies)
+36.1 kV – 46 kV|1.8 m (6 pies)
+46.1 kV – 72.5 kV|2.1 m (7 pies)
+72.6 kV – 121 kV|2.4 m (8 pies)

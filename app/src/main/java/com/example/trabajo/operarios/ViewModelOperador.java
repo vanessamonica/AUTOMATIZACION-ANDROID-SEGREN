@@ -5,7 +5,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.example.trabajo.operarios.modelos.FormularioSmallModelo;
+import com.example.trabajo.modelos.FormularioSmallModelo;
 
 import java.util.ArrayList;
 

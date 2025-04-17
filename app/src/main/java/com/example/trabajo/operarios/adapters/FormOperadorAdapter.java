@@ -1,4 +1,4 @@
-package com.example.trabajo.operarios;
+package com.example.trabajo.operarios.adapters;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -15,7 +15,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.trabajo.FormularioModelo;
+import com.example.trabajo.modelos.FormularioModelo;
 import com.example.trabajo.R;
 import com.example.trabajo.utils.CalendarUtils;
 
@@ -43,7 +43,7 @@ public class FormOperadorAdapter extends RecyclerView.Adapter<FormOperadorAdapte
         holder.tvDni.setText("DNI: " + form.getDni());
         // Configuración de fecha
         if (form.getFechaSeleccionada() != null) {
-            String fechaStr = CalendarUtils.getShortDate(form.getFechaSeleccionada());
+            String fechaStr = CalendarUtils.datetimeToString(form.getFechaSeleccionada());
             holder.tvFecha.setText("Fecha: " + fechaStr);
         } else {
             holder.tvFecha.setText("Fecha: -");

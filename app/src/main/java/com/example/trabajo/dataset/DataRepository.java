@@ -6,10 +6,9 @@ import android.widget.Toast;
 
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.trabajo.FormularioModelo;
 import com.example.trabajo.ViewModelBase;
-import com.example.trabajo.operarios.FormOperadorAdapter;
-import com.example.trabajo.supervisores.adapters.FormularioAdapter;
+import com.example.trabajo.modelos.FormularioModelo;
+import com.example.trabajo.operarios.adapters.FormOperadorAdapter;
 import com.example.trabajo.utils.CalendarUtils;
 import com.example.trabajo.utils.ProgressDialogManager;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -44,9 +43,32 @@ public class DataRepository {
         return db;
     }
 
+    public void autenticarSupervisor(Context context, String dni, String password, DataRepository.OnAuthListener listener) {
+        ProgressDialogManager.getInstance().showProgressDialog(context, "Iniciando ...");
+        db.collection("supervisores").document(dni)
+                .get()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful() && task.getResult().exists()) {
+                        DocumentSnapshot document = task.getResult();
+                        // Obtener el valor como Object y convertirlo a String
+                        Object codigoAccesoObj = document.get("codigo_acceso");
+                        String codigoAcceso = codigoAccesoObj != null ? codigoAccesoObj.toString() : null;
+
+                        if (codigoAcceso != null && codigoAcceso.equals(password)) {
+                            listener.onAuthSuccess(dni, document.getString("nombre"));
+                        } else {
+                            Toast.makeText(context, "Credenciales incorrectas", Toast.LENGTH_SHORT).show();
+                        }
+                    } else {
+                        Toast.makeText(context, "Supervisor no registrado", Toast.LENGTH_SHORT).show();
+                    }
+                }).addOnFailureListener(error -> {
+                    ProgressDialogManager.getInstance().dismissProgressDialog();
+                    listener.onAuthFailure(error.getMessage());
+                });
+    }
+
     public void cargarOperadorFormularios(Context context, List<FormularioModelo> formularioModelos, RecyclerView recyclerView) {
-//        ExecutorService executorService = Executors.newSingleThreadExecutor();
-//        executorService.execute(() -> {
         ProgressDialogManager.getInstance().showProgressDialog(context, "Cargando datos ...");
         db.collection("formularios")
                 .orderBy("fechaCreacion", Query.Direction.DESCENDING) // Ordenar por fecha descendente
@@ -69,13 +91,12 @@ public class DataRepository {
                     error.printStackTrace();
                     ProgressDialogManager.getInstance().dismissProgressDialog();
                 });
-//        });
+
     }
 
     public void loadLugaresTension(Context context, ViewModelBase viewModelBase) {
 //        ExecutorService executorService = Executors.newSingleThreadExecutor();
 //        executorService.execute(() -> {
-//        ProgressDialogManager.getInstance().showProgressDialog(context, "Cargando datos ...");
         db.collection("lugares").get()
                 .addOnSuccessListener(querySnapshot -> {
                     HashMap<String, List<String>> lugarTensiones = new HashMap<>();
@@ -90,12 +111,9 @@ public class DataRepository {
                     } else {
                         Toast.makeText(context, "Error cargando datos iniciales", Toast.LENGTH_SHORT).show();
                     }
-//                    ProgressDialogManager.getInstance().dismissProgressDialog();
                 }).addOnFailureListener(error -> {
                     Toast.makeText(context, "Error cargando datos iniciales:\n " + error.getMessage(), Toast.LENGTH_SHORT).show();
-//                    ProgressDialogManager.getInstance().dismissProgressDialog();
                 });
-//        });
 
     }
 
@@ -109,21 +127,13 @@ public class DataRepository {
                                 .whereIn(FieldPath.documentId(), eppIds)
                                 .get()
                                 .addOnSuccessListener(querySnapshot -> {
-                                    //linearLayoutCheckboxes.removeAllViews();
-//                                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-//                                        String nombreEPP = doc.getString("nombre");
-//                                        agregarCheckbox(nombreEPP);
-//                                    }
                                     List<String> eppList = querySnapshot.getDocuments().stream()
                                             .map(doc -> doc.getString("nombre"))
                                             .collect(Collectors.toList());
                                     listener.onEppLoaded(eppList);
-                                    // Restaurar las selecciones guardadas en el ViewModel
-                                    //restaurarSeleccion();
                                 })
                                 .addOnFailureListener(e -> {
                                     listener.onError(e.getMessage());
-                                    //Toast.makeText(context, "Error cargando EPP", Toast.LENGTH_SHORT).show();
                                 });
                     } else {
                         Toast.makeText(context, "No hay EPP configurados para este voltaje", Toast.LENGTH_SHORT).show();
@@ -139,18 +149,10 @@ public class DataRepository {
         db.collection("formularios")
                 .add(formulario)
                 .addOnSuccessListener(documentReference -> {
-//                    ProgressDialogManager.getInstance().dismissProgressDialog();
-//                    Toast.makeText(context, "Datos guardados correctamente ✅", Toast.LENGTH_SHORT).show();
                     listener.onFormularioSaved();
-//                    Intent intent = new Intent(context, OperadorActivity.class);
-//                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-//                   context.startActivity(intent);
                 })
                 .addOnFailureListener(e -> {
                     listener.onError(e.getMessage());
-//                    ProgressDialogManager.getInstance().dismissProgressDialog();
-//                    Toast.makeText(context, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
-
                 });
     }
 
@@ -179,9 +181,6 @@ public class DataRepository {
         }
 
         query.get().addOnSuccessListener(querySnapshot -> {
-//            if (!isAdded()) return;
-            //formularioModelos.clear();
-//            List<FormularioModelo> formularioModelos = querySnapshot.toObjects(FormularioModelo.class);
             List<FormularioModelo> formularioModelos = new ArrayList<>();
             for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
                 FormularioModelo form = doc.toObject(FormularioModelo.class);
@@ -194,19 +193,32 @@ public class DataRepository {
 
             ProgressDialogManager.getInstance().dismissProgressDialog();
             listener.onFormularioFilteredLoaded(formularioModelos);
-//            formularioAdapter.restaurarSelecciones(selectedFormIds); // <--- Restaurar ANTES de notificar
-//            formularioAdapter.notifyDataSetChanged();
-//
-//            if (formularioModelos.isEmpty()) {
-//                Toast.makeText(context, "No se encontro formularios", Toast.LENGTH_SHORT).show();
-//            }
+
         }).addOnFailureListener(e -> {
             ProgressDialogManager.getInstance().dismissProgressDialog();
             listener.onError(e.getMessage());
-//            if (isAdded()) {
-//                Toast.makeText(context, "Error al cargar formularios", Toast.LENGTH_SHORT).show();
-//            }
         });
+    }
+
+    public void registrarReporteSupervisor(Context context, Map<String, Object> reporte, DataRepository.OnSupervisorReportSavedListener listener) {
+        ProgressDialogManager.getInstance().showProgressDialog(context, "Guardando datos ...");
+        FirebaseFirestore.getInstance().collection("reportes")
+                .add(reporte)
+                .addOnSuccessListener(documentReference -> {
+                    ProgressDialogManager.getInstance().dismissProgressDialog();
+                    listener.onSupervisorReportSaved("Reporte guardado");
+
+                })
+                .addOnFailureListener(e -> {
+                    ProgressDialogManager.getInstance().dismissProgressDialog();
+                    listener.onError("Error al guardar reporte: " + e.getMessage());
+                });
+    }
+
+    public interface OnAuthListener {
+        void onAuthSuccess(String dni, String nombreSupervisor);
+
+        void onAuthFailure(String errorMessage);
     }
 
     public interface OnEppLoadedListener {
@@ -223,6 +235,12 @@ public class DataRepository {
 
     public interface OnFormularioFilteredListener {
         void onFormularioFilteredLoaded(List<FormularioModelo> formularios);
+
+        void onError(String errorMessage);
+    }
+
+    public interface OnSupervisorReportSavedListener {
+        void onSupervisorReportSaved(String result);
 
         void onError(String errorMessage);
     }

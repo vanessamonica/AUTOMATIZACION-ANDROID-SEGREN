@@ -1,7 +1,5 @@
 package com.example.trabajo.normas.adapters;
 
-import static androidx.core.content.ContextCompat.startActivity;
-
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -14,8 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.trabajo.R;
-import com.example.trabajo.normas.NormasActivity;
-import com.example.trabajo.normas.modelos.NormaModelo;
+import com.example.trabajo.modelos.NormaModelo;
 
 import java.util.List;
 

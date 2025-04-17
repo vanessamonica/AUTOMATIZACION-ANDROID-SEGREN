@@ -1,13 +1,11 @@
 package com.example.trabajo.supervisores;
 
-import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.example.trabajo.FormularioModelo;
+import com.example.trabajo.modelos.FormularioModelo;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class ViewModelSupervisor extends ViewModel {

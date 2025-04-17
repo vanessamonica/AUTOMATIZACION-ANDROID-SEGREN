@@ -1,0 +1,8 @@
+Nivel de Tensión (RMS, Fase a Fase)|Frontera de Relámpago de Arco|Frontera de Aproximación Limitada|Frontera de Aproximación Restringida
+50 V – 240 V|120 cm (4 pies)|100 cm (3 pies 6 pulgadas)|30 cm (1 pie)
+240 V – 600 V|120 cm (4 pies)|100 cm (3 pies 6 pulgadas)|30 cm (1 pie)
+601 V – 15 kV|120 cm (4 pies)|152 cm (5 pies)|61 cm (2 pies)
+15.1 kV – 36 kV|150 cm (5 pies)|152 cm (5 pies)|91 cm (3 pies)
+36.1 kV – 46 kV|180 cm (6 pies)|215 cm (7 pies)|107 cm (3 pies 6 pulgadas)
+46.1 kV – 72.5 kV|210 cm (7 pies)|250 cm (8 pies 2 pulgadas)|122 cm (4 pies)
+72.6 kV – 121 kV|240 cm (8 pies)|350 cm (11 pies 6 pulgadas)|152 cm (5 pies)

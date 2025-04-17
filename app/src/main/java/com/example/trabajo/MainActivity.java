@@ -1,5 +1,6 @@
 package com.example.trabajo;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -7,6 +8,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -19,11 +21,13 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.trabajo.dataset.DataRepository;
 import com.example.trabajo.modelos.LugarModel;
 import com.example.trabajo.normas.NormasActivity;
 import com.example.trabajo.operarios.OperadorActivity;
 import com.example.trabajo.operarios.ViewModelOperador;
 import com.example.trabajo.supervisores.SupervisorActivity;
+import com.example.trabajo.utils.SystemUtils;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.appcheck.FirebaseAppCheck;
@@ -155,6 +159,10 @@ public class MainActivity extends AppCompatActivity {
         dialog.show();
 
         btnLogin.setOnClickListener(v -> {
+            // Forzar el cierre del teclado
+            InputMethodManager imm = (InputMethodManager) getSystemService(Activity.INPUT_METHOD_SERVICE);
+            imm.hideSoftInputFromWindow(btnLogin.getWindowToken(), 0);
+
             String dni = etDni.getText().toString().trim();
             String password = etPassword.getText().toString().trim();
 
@@ -181,29 +189,23 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void autenticarSupervisor(String dni, String password, AlertDialog dialog) {
-        db.collection("supervisores").document(dni)
-                .get()
-                .addOnCompleteListener(task -> {
-                    if (task.isSuccessful() && task.getResult().exists()) {
-                        DocumentSnapshot document = task.getResult();
-                        // Obtener el valor como Object y convertirlo a String
-                        Object codigoAccesoObj = document.get("codigo_acceso");
-                        String codigoAcceso = codigoAccesoObj != null ? codigoAccesoObj.toString() : null;
+        DataRepository.getInstance().autenticarSupervisor(this, dni, password, new DataRepository.OnAuthListener() {
+            @Override
+            public void onAuthSuccess(String dni, String nombreSupervisor) {
+                Intent intent = new Intent(MainActivity.this, SupervisorActivity.class);
+                intent.putExtra("dniSupervisor", dni);
+                intent.putExtra("nombreSupervisor", nombreSupervisor);
+                startActivity(intent);
+                dialog.dismiss();
+            }
 
-                        if (codigoAcceso != null && codigoAcceso.equals(password)) {
-                            Intent intent = new Intent(MainActivity.this, SupervisorActivity.class);
-                            intent.putExtra("dniSupervisor", dni);
-                            intent.putExtra("nombreSupervisor", document.getString("nombre"));
-                            startActivity(intent);
-                            dialog.dismiss();
-                        } else {
-                            Toast.makeText(this, "Credenciales incorrectas", Toast.LENGTH_SHORT).show();
-                        }
-                    } else {
-                        Toast.makeText(this, "Supervisor no registrado", Toast.LENGTH_SHORT).show();
-                    }
-                });
+            @Override
+            public void onAuthFailure(String errorMessage) {
+                Toast.makeText(MainActivity.this, errorMessage, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
+
 
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {

@@ -37,12 +37,11 @@ import com.example.trabajo.R;
 import com.example.trabajo.dataset.DataRepository;
 import com.example.trabajo.operarios.OperadorActivity;
 import com.example.trabajo.operarios.ViewModelOperador;
-import com.example.trabajo.operarios.modelos.FormularioSmallModelo;
+import com.example.trabajo.modelos.FormularioSmallModelo;
 import com.example.trabajo.utils.ImageUtils;
 import com.example.trabajo.utils.ProgressDialogManager;
 import com.github.gcacace.signaturepad.views.SignaturePad;
 import com.google.firebase.firestore.FieldValue;
-import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -66,9 +65,6 @@ public class PhotoSignatureFragment extends DialogFragment {
     private String dni, nombres, apellidos, lugar, tension;
     private Date fecha;
     private java.util.ArrayList<String> eppSeleccionados;
-
-//    private FirebaseFirestore db;
-
     // Launcher para tomar foto
     private ActivityResultLauncher<Intent> takePictureLauncher;
     // Launcher para solicitar permiso de cámara
@@ -93,7 +89,6 @@ public class PhotoSignatureFragment extends DialogFragment {
         );
 
         viewModelOperador = new ViewModelProvider(requireActivity()).get(ViewModelOperador.class);
-//        db = FirebaseFirestore.getInstance();
 
         FormularioSmallModelo formularioModelo = viewModelOperador.getFormularioEntity();
         if (formularioModelo != null) {
@@ -267,18 +262,10 @@ public class PhotoSignatureFragment extends DialogFragment {
             // 3. Convertir a Base64
             ByteArrayOutputStream photoStream = ImageUtils.compressImage(compressedBitmap);
             String photoBase64 = Base64.encodeToString(photoStream.toByteArray(), Base64.DEFAULT);
-//            ByteArrayOutputStream photoStream = new ByteArrayOutputStream();
-//            compressedBitmap.compress(Bitmap.CompressFormat.JPEG, 60, photoStream);// 60% calidad
-//            String photoBase64 = Base64.encodeToString(photoStream.toByteArray(), Base64.DEFAULT);
-
 
             // Convertir firma a Base64
             ByteArrayOutputStream firmaStream = ImageUtils.compressImage(signaturePad.getSignatureBitmap());
             String firmaBase64 = Base64.encodeToString(firmaStream.toByteArray(), Base64.DEFAULT);
-//            Bitmap firmaBitmap = signaturePad.getSignatureBitmap();
-//            ByteArrayOutputStream firmaStream = new ByteArrayOutputStream();
-//            firmaBitmap.compress(Bitmap.CompressFormat.JPEG, 60, firmaStream); // 60% calidad
-//            String firmaBase64 = Base64.encodeToString(firmaStream.toByteArray(), Base64.DEFAULT);
 
             String deviceId = Settings.Secure.getString(getActivity().getContentResolver(), Settings.Secure.ANDROID_ID);
 
@@ -289,7 +276,7 @@ public class PhotoSignatureFragment extends DialogFragment {
             formulario.put("lugar", lugar);
             formulario.put("tension", tension);
             formulario.put("fechaSeleccionada", fecha);
-// Agregar campo de timestamp para ordenación
+            // Agregar campo de timestamp para ordenación
             formulario.put("fechaCreacion", FieldValue.serverTimestamp());
             formulario.put("checkboxes", eppSeleccionados);
             // Guarda la imagen como Base64
@@ -314,30 +301,10 @@ public class PhotoSignatureFragment extends DialogFragment {
                     Toast.makeText(getActivity(), "Error: " + error, Toast.LENGTH_LONG).show();
                 }
             });
-//            ProgressDialogManager.getInstance().showProgressDialog(requireContext(),"Guardando datos ...");
-//            db.collection("formularios")
-//                    .add(formulario)
-//                    .addOnSuccessListener(documentReference -> {
-//                        ProgressDialogManager.getInstance().dismissProgressDialog();
-//                        Toast.makeText(getActivity(), "Datos guardados correctamente ✅", Toast.LENGTH_SHORT).show();
-//                        Intent intent = new Intent(getActivity(), OperadorActivity.class);
-//                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-//                        startActivity(intent);
-//                    })
-//                    .addOnFailureListener(e -> {
-//                        ProgressDialogManager.getInstance().dismissProgressDialog();
-//                        Toast.makeText(getActivity(), "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
-//
-//                    });
 
         } catch (IOException e) {
             Toast.makeText(getActivity(), "Error comprimiendo imagen: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
-//    private String normalizeString(String s) {
-//        if (s == null) return "";
-//        return Normalizer.normalize(s.trim(), Normalizer.Form.NFD)
-//                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
-//    }
 }

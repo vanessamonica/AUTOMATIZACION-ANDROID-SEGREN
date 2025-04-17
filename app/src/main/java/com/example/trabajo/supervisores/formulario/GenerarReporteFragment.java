@@ -17,13 +17,13 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.trabajo.FormularioModelo;
+import com.example.trabajo.modelos.FormularioModelo;
 import com.example.trabajo.R;
+import com.example.trabajo.dataset.DataRepository;
 import com.example.trabajo.supervisores.ViewModelSupervisor;
 import com.example.trabajo.supervisores.adapters.FormularioSelecionadoAdapter;
 import com.example.trabajo.utils.CalendarUtils;
 import com.github.gcacace.signaturepad.views.SignaturePad;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.WriteBatch;
 
@@ -44,7 +44,7 @@ public class GenerarReporteFragment extends DialogFragment {
     private String nombreSupervisor;
     // Lista local para guardar los formularios aprobados (con sus DocumentReferences)
     private List<FormularioModelo> aprobadosList = new ArrayList<>();
-    private Map<String, String> eppNombres = new HashMap<>();
+//    private Map<String, String> eppNombres = new HashMap<>();
     private ViewModelSupervisor viewModelSupervisor;
 
     @Override
@@ -57,7 +57,7 @@ public class GenerarReporteFragment extends DialogFragment {
             Log.d("GenerarReporte", "DNI recibido: " + dniSupervisor);
             Log.d("GenerarReporte", "Nombre recibido: " + nombreSupervisor);
         }
-        cargarNombresEPP();
+//        cargarNombresEPP();
     }
 
     @NonNull
@@ -92,19 +92,18 @@ public class GenerarReporteFragment extends DialogFragment {
         btnBorrarFirma.setOnClickListener(v -> signatureView.clear());
         btnGuardar.setOnClickListener(v -> guardarReporte(formIds));
 
-
         return dialog;
     }
 
-    private void cargarNombresEPP() {
-        FirebaseFirestore.getInstance().collection("epp")
-                .get()
-                .addOnSuccessListener(querySnapshot -> {
-                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-                        eppNombres.put(doc.getId(), doc.getString("nombre"));
-                    }
-                });
-    }
+//    private void cargarNombresEPP() {
+//        FirebaseFirestore.getInstance().collection("epp")
+//                .get()
+//                .addOnSuccessListener(querySnapshot -> {
+//                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+//                        eppNombres.put(doc.getId(), doc.getString("nombre"));
+//                    }
+//                });
+//    }
 
     @Override
     public void onDestroyView() {
@@ -138,52 +137,12 @@ public class GenerarReporteFragment extends DialogFragment {
 
     }
 
-//    private void cargarFormulariosAprobados(List<String> formIds) {
-//        if (formIds == null || formIds.isEmpty()) {
-//            Toast.makeText(getContext(), "No hay formularios aprobados", Toast.LENGTH_SHORT).show();
-//            return;
-//        }
-//        List<String> idsLimpios = new ArrayList<>();
-//        for (String id : formIds) {
-//            if (id.contains("/")) {
-//                String[] partes = id.split("/");
-//                idsLimpios.add(partes[1]); // Extraer solo el ID del documento
-//            } else {
-//                idsLimpios.add(id);
-//            }
-//        }
-//
-//        FirebaseFirestore db = FirebaseFirestore.getInstance();
-//        db.collection("formularios")
-//                .whereIn(FieldPath.documentId(), idsLimpios)
-//                .get()
-//                .addOnSuccessListener(querySnapshot -> {
-//                    aprobadosList.clear();
-//                    List<FormularioModelo> aprobados = new ArrayList<>();
-//                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-//                        FormularioModelo form = doc.toObject(FormularioModelo.class);
-//                        if (form != null) {
-////                            form.setId(doc.getReference().getPath());
-//                            form.setRef(doc.getReference());
-//                            aprobados.add(form);
-//                        }
-//                    }
-//                    aprobadosList.addAll(aprobados);
-//                    configurarRecyclerView(aprobados);
-//                })
-//                .addOnFailureListener(e -> {
-//                    Toast.makeText(getContext(), "Error al cargar personal aprobado", Toast.LENGTH_SHORT).show();
-//                    Log.e("GenerarReporte", "Error en cargarFormulariosAprobados", e);
-//                });
-//    }
-
     private void configurarRecyclerView(List<FormularioModelo> aprobados) {
         recyclerAprobados.setLayoutManager(new LinearLayoutManager(getContext()));
         FormularioSelecionadoAdapter formularioSelecionadoAdapter = new FormularioSelecionadoAdapter(aprobados);
         recyclerAprobados.setAdapter(formularioSelecionadoAdapter);
 
     }
-
 
     private void guardarReporte(List<String> formIds) {
         Bitmap signature = signatureView.getSignatureBitmap();
@@ -204,62 +163,49 @@ public class GenerarReporteFragment extends DialogFragment {
         Map<String, Object> reporte = new HashMap<>();
         reporte.put("dni_supervisor", dniSupervisor);
         reporte.put("nombre_supervisor", nombreSupervisor);
-//        reporte.put("fecha", new Date());
-//        reporte.put("fecha", BlpUtils.getCurrentDatetime());
-        reporte.put("fecha", CalendarUtils.getDatetime());
+//        reporte.put("fecha", CalendarUtils.getDatetime());
+        reporte.put("fecha", CalendarUtils.getCurrentTimestamp());
         reporte.put("firma", firmaBase64);
         reporte.put("formularios", formIds);
         reporte.put("estado", "FIRMADO");
 
-        // Guardar en Firestore
-        FirebaseFirestore.getInstance().collection("reportes")
-                .add(reporte)
-                .addOnSuccessListener(documentReference -> {
-                    btnGuardar.setEnabled(false);
-                    // Verificar si el Fragment está adjunto antes de mostrar Toast
-                    if (isAdded()) {
-                        Toast.makeText(requireContext(), "Reporte guardado", Toast.LENGTH_SHORT).show();
-                    }
+        DataRepository.getInstance().registrarReporteSupervisor(getContext(), reporte, new DataRepository.OnSupervisorReportSavedListener() {
+            @Override
+            public void onSupervisorReportSaved(String result) {
+                btnGuardar.setEnabled(false);
+                actualizarFormulariosAprobados();
+                dismiss();
 
-                    // Navegar al fragmento anterior
-                    if (getActivity() != null) {
-                        actualizarFormulariosAprobados();
-                        dismiss();
-                    }
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                Toast.makeText(getContext(), errorMessage, Toast.LENGTH_SHORT).show();
+            }
+        });
+        // Guardar en Firestore
+//        FirebaseFirestore.getInstance().collection("reportes")
+//                .add(reporte)
+//                .addOnSuccessListener(documentReference -> {
+//                    btnGuardar.setEnabled(false);
+//                    // Verificar si el Fragment está adjunto antes de mostrar Toast
+//                    if (isAdded()) {
+//                        Toast.makeText(requireContext(), "Reporte guardado", Toast.LENGTH_SHORT).show();
+//                    }
+//
+//                    // Navegar al fragmento anterior
 //                    if (getActivity() != null) {
 //                        actualizarFormulariosAprobados();
-//                        getActivity().getSupportFragmentManager().popBackStack();
+//                        dismiss();
 //                    }
-
-                    // Guardar en 'aprobados_supervisor'
-//                    Map<String, Object> aprobacion = new HashMap<>();
-//                    aprobacion.put("dni_supervisor", dniSupervisor);
-//                    aprobacion.put("nombre_supervisor", nombreSupervisor);
-//                    aprobacion.put("fecha_aprobacion", new Date());
-//                    aprobacion.put("estado", "FIRMADO");
-//                    aprobacion.put("formularios", formIds);
 //
-//                    FirebaseFirestore.getInstance().collection("aprobados_supervisor")
-//                            .add(aprobacion)
-//                            .addOnSuccessListener(docRef -> {
-//                                // Verificar adjunto
-//                                if (isAdded()) {
-//                                    Toast.makeText(requireContext(), "Aprobación registrada", Toast.LENGTH_SHORT).show();
-//                                    dismiss();
-//                                }
-//                            })
-//                            .addOnFailureListener(e -> {
-//                                if (isAdded()) {
-//                                    Toast.makeText(requireContext(), "Error al registrar aprobación", Toast.LENGTH_SHORT).show();
-//                                }
-//                            });
-                })
-                .addOnFailureListener(e -> {
-                    if (isAdded()) {
-                        Toast.makeText(requireContext(), "Error al guardar reporte: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                    }
-                    Log.e("Firestore", "Error", e);
-                });
+//                })
+//                .addOnFailureListener(e -> {
+//                    if (isAdded()) {
+//                        Toast.makeText(requireContext(), "Error al guardar reporte: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+//                    }
+//                    Log.e("Firestore", "Error", e);
+//                });
     }
 
     private void actualizarFormulariosAprobados() {

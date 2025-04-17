@@ -23,7 +23,7 @@ import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
 
-import com.example.trabajo.FormularioModelo;
+import com.example.trabajo.modelos.FormularioModelo;
 import com.example.trabajo.R;
 import com.google.firebase.firestore.DocumentSnapshot;
 

@@ -20,10 +20,11 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.trabajo.FormularioModelo;
+import com.example.trabajo.modelos.FormularioModelo;
 import com.example.trabajo.R;
 import com.example.trabajo.ViewModelBase;
 import com.example.trabajo.dataset.DataRepository;
+import com.example.trabajo.modelos.DateNumberModel;
 import com.example.trabajo.supervisores.ViewModelSupervisor;
 import com.example.trabajo.supervisores.adapters.AprobacionGrupoAdapter;
 import com.example.trabajo.supervisores.adapters.FormPendienteAdapter;
@@ -263,13 +264,14 @@ public class PendienteFragment extends Fragment {
     }
 
     private void mostrarDatePickerDialog() {
+        DateNumberModel dateNumberModel = CalendarUtils.getDateNumber();
         DatePickerDialog dialog = new DatePickerDialog(getActivity(),
                 (view, year, month, dayOfMonth) -> {
-                    etFechaDialog.setText(CalendarUtils.getDateText(year, month, dayOfMonth));
+                    etFechaDialog.setText(CalendarUtils.dateToString(year, month, dayOfMonth));
                 },
-                CalendarUtils.getYear(),
-                CalendarUtils.getMonth(),
-                CalendarUtils.getDayOfMonth()
+                dateNumberModel.getYear(),
+                dateNumberModel.getMonth(),
+                dateNumberModel.getDayOfMonth()
         );
 
         dialog.setTitle("Seleccione la fecha");

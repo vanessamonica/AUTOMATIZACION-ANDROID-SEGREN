@@ -1,22 +1,15 @@
 package com.example.trabajo.normas;
 
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.trabajo.R;
 import com.example.trabajo.normas.adapters.NormaAdapter;
-import com.example.trabajo.normas.modelos.NormaModelo;
+import com.example.trabajo.modelos.NormaModelo;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 

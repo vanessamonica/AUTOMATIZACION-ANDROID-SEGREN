@@ -19,23 +19,20 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.trabajo.R;
 import com.example.trabajo.ViewModelBase;
+import com.example.trabajo.modelos.DateNumberModel;
 import com.example.trabajo.operarios.ViewModelOperador;
-import com.example.trabajo.operarios.modelos.FormularioSmallModelo;
+import com.example.trabajo.modelos.FormularioSmallModelo;
 import com.example.trabajo.utils.CalendarUtils;
-import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class FormularioFragment extends DialogFragment {
     private EditText etDni, etNombres, etApellidos, etFecha;
     private AutoCompleteTextView spLugar, spTension;
-    private FirebaseFirestore db;
     private ArrayAdapter<String> lugaresAdapter, tensionesAdapter;
     // Mapa para relacionar el nombre mostrado con el ID real del documento en Firestore
-    private Map<String, String> lugaresMapping = new HashMap<>();
     private ViewModelOperador viewModelOperador;
     private ViewModelBase viewModelBase;
 
@@ -51,7 +48,6 @@ public class FormularioFragment extends DialogFragment {
                 ViewGroup.LayoutParams.MATCH_PARENT
         );
 
-        db = FirebaseFirestore.getInstance();
         viewModelOperador = new ViewModelProvider(requireActivity()).get(ViewModelOperador.class);
         viewModelBase = new ViewModelProvider(requireActivity()).get(ViewModelBase.class);
 
@@ -66,6 +62,7 @@ public class FormularioFragment extends DialogFragment {
 
         // Configuración de fecha
         etFecha.setOnClickListener(v -> mostrarDatePicker());
+        etFecha.setText(CalendarUtils.getCurrentDatetime());
 
         etDni.setFilters(new InputFilter[]{
                 new InputFilter.LengthFilter(8),
@@ -82,11 +79,6 @@ public class FormularioFragment extends DialogFragment {
                 }
         });
 
-
-        // Cargar lugares desde Firestore
-        //loadLugaresFromFirestore();
-
-        // Cuando se selecciona un lugar, se obtiene el ID real desde el mapa
         loadLugarTension();
 
         btnSiguiente.setOnClickListener(v -> {
@@ -97,9 +89,7 @@ public class FormularioFragment extends DialogFragment {
             formularioModelo.setApellidos(etApellidos.getText().toString().trim());
             formularioModelo.setLugar(spLugar.getText().toString().trim());
             formularioModelo.setTension(spTension.getText().toString().trim());
-//            formularioModelo.setFecha(calendario.getTimeInMillis());
-//            formularioModelo.setFecha(BlpUtils.getTimeInMillis());
-            formularioModelo.setFecha(CalendarUtils.StringToDate(etFecha.getText().toString().toString()));
+            formularioModelo.setFecha(CalendarUtils.datetimeStringToTimestamp(etFecha.getText().toString()));
 
             viewModelOperador.setFormularioEntity(formularioModelo);
             viewModelOperador.goFragment(new CheckboxFragment());
@@ -140,13 +130,14 @@ public class FormularioFragment extends DialogFragment {
     }
 
     private void mostrarDatePicker() {
+        DateNumberModel dateNumberModel = CalendarUtils.getDateNumber();
         DatePickerDialog dialog = new DatePickerDialog(getActivity(),
                 (view, year, month, dayOfMonth) -> {
-                    etFecha.setText(CalendarUtils.getDatetimeText(year, month, dayOfMonth));
+                    etFecha.setText(CalendarUtils.dateToString(year, month, dayOfMonth));
                 },
-                CalendarUtils.getYear(),
-                CalendarUtils.getMonth(),
-                CalendarUtils.getDayOfMonth()
+                dateNumberModel.getYear(),
+                dateNumberModel.getMonth(),
+                dateNumberModel.getDayOfMonth()
         );
 
         dialog.setTitle("Seleccione la fecha");

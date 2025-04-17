@@ -13,10 +13,9 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.trabajo.FormularioModelo;
+import com.example.trabajo.modelos.FormularioModelo;
 import com.example.trabajo.R;
 import com.example.trabajo.utils.CalendarUtils;
 
@@ -84,7 +83,7 @@ public class FormPendienteAdapter extends RecyclerView.Adapter<FormPendienteAdap
         holder.checkBox.setChecked(selectedIds.contains(form.getId()));
         // Configuración de fecha
         if (form.getFechaSeleccionada() != null) {
-            String fechaStr = CalendarUtils.getShortDate(form.getFechaSeleccionada());
+            String fechaStr = CalendarUtils.datetimeToString(form.getFechaSeleccionada());
             holder.tvFecha.setText("Fecha: " + fechaStr);
         } else {
             holder.tvFecha.setText("Fecha: -");
@@ -103,39 +102,6 @@ public class FormPendienteAdapter extends RecyclerView.Adapter<FormPendienteAdap
         // Configuración firma (solo texto)
         holder.tvFirma.setText("Firma: " + (form.getFirma() != null && !form.getFirma().isEmpty() ? "Sí" : "No"));
 
-//        if (esModoAprobados) {
-//            // MODO APROBADOS
-//            holder.checkBox.setVisibility(View.GONE);
-//            holder.tvEstado.setVisibility(View.VISIBLE);
-//            if (form.isAprobado()) {
-//                holder.tvEstado.setText("APROBADO");
-//                holder.tvEstado.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.verde_aprobado));
-//            } else {
-//                holder.tvEstado.setText("CREADO");
-//                holder.tvEstado.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.rojo_rechazado));
-//            }
-//            // Mostrar todos los datos excepto checkbox e imagen
-//            holder.tvDni.setVisibility(View.VISIBLE);
-//            holder.tvFecha.setVisibility(View.VISIBLE);
-//            holder.tvLugar.setVisibility(View.VISIBLE);
-//            holder.tvTension.setVisibility(View.VISIBLE);
-//            holder.tvCheckboxes.setVisibility(View.VISIBLE);
-//            holder.tvFirma.setVisibility(View.VISIBLE);
-//
-//        } else {
-//            // MODO PENDIENTES
-//            holder.checkBox.setVisibility(showCheckbox ? View.VISIBLE : View.GONE);
-//            holder.tvEstado.setVisibility(View.GONE);
-//
-//            // Mostrar todos los datos
-//            holder.tvDni.setVisibility(View.VISIBLE);
-//            holder.tvFecha.setVisibility(View.VISIBLE);
-//            holder.tvLugar.setVisibility(View.VISIBLE);
-//            holder.tvTension.setVisibility(View.VISIBLE);
-//            holder.tvCheckboxes.setVisibility(View.VISIBLE);
-//            holder.tvFirma.setVisibility(View.VISIBLE);
-//        }
-
         // Mostrar todos los datos
         holder.tvDni.setVisibility(View.VISIBLE);
         holder.tvFecha.setVisibility(View.VISIBLE);
@@ -148,36 +114,6 @@ public class FormPendienteAdapter extends RecyclerView.Adapter<FormPendienteAdap
         holder.checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
             selectListener.onFormularioSelected(form.getId(), isChecked);
         });
-//        if (!esModoAprobados && selectListener != null) {
-//            holder.checkBox.setChecked(selectListener.isFormularioSelected(form.getId()));
-//            holder.checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-//                selectListener.onFormularioSelected(form.getId(), isChecked);
-//            });
-//        } else {
-//            holder.checkBox.setOnCheckedChangeListener(null);
-//        }
-
-        // Ocultar EPP y firma en aprobados si es necesario
-//        if (esModoAprobados) {
-//            holder.tvCheckboxes.setVisibility(View.GONE);
-//            holder.tvFirma.setVisibility(View.GONE);
-//            holder.ivFirma.setVisibility(View.GONE);
-//        }
-//        // Si no se usa checkbox, se muestra el estado.
-//        if (!showCheckbox) {
-//            // Si el formulario ya está aprobado, mostrar "APROBADO" en verde; de lo contrario, "NO APROBADO" en rojo.
-//            if (form.isAprobado()) {
-//                holder.tvEstado.setVisibility(View.VISIBLE);
-//                holder.tvEstado.setText("APROBADO");
-//                holder.tvEstado.setTextColor(android.graphics.Color.GREEN);
-//            } else {
-//                holder.tvEstado.setVisibility(View.VISIBLE);
-//                holder.tvEstado.setText("NO APROBADO");
-//                holder.tvEstado.setTextColor(android.graphics.Color.RED);
-//            }
-//        } else {
-//            holder.tvEstado.setVisibility(View.GONE);
-//        }
 
         // Configurar CheckBox si se usa selección.
         holder.checkBox.setVisibility(View.VISIBLE);
@@ -188,18 +124,6 @@ public class FormPendienteAdapter extends RecyclerView.Adapter<FormPendienteAdap
                 selectListener.onFormularioSelected(form.getId(), isChecked);
             }
         });
-//        if (showCheckbox && selectListener != null) {
-//            holder.checkBox.setVisibility(View.VISIBLE);
-//            holder.checkBox.setOnCheckedChangeListener(null);
-//            holder.checkBox.setChecked(selectListener.isFormularioSelected(form.getId()));
-//            holder.checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-//                if (form.getId() != null) { // Validación adicional
-//                    selectListener.onFormularioSelected(form.getId(), isChecked);
-//                }
-//            });
-//        } else {
-//            holder.checkBox.setVisibility(View.GONE);
-//        }
 
         if (form.getFirma() != null && !form.getFirma().isEmpty()) {
             new FormPendienteAdapter.LoadImageTask(holder.ivFirma).execute(form.getFirma());
@@ -241,7 +165,6 @@ public class FormPendienteAdapter extends RecyclerView.Adapter<FormPendienteAdap
         public TextView tvTension;
         public TextView tvCheckboxes;
         public TextView tvFirma;
-        //        public TextView tvEstado;
         ImageView ivFirma;
         public CheckBox checkBox;
 

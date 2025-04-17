@@ -1,0 +1,6 @@
+Clase 00|Resistencia a 500 V AC.
+Clase 0|Resistencia a 1,000 V AC.
+Clase 1|Resistencia a 7,500 V AC.
+Clase 2|Resistencia a 17,000 V AC.
+Clase 3|Resistencia a 26,000 V AC.
+Clase 4|Resistencia a 36,000 V AC.

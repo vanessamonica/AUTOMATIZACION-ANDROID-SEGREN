@@ -1,5 +1,6 @@
 package com.example.trabajo.utils;
 
+import com.example.trabajo.modelos.DateNumberModel;
 import com.google.firebase.Timestamp;
 
 import java.text.SimpleDateFormat;
@@ -11,32 +12,26 @@ public class CalendarUtils {
 
     public static String getCurrentDatetime() {
         Calendar calendario = Calendar.getInstance();
-        //calendario.set(year, month, dayOfMonth);
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", new Locale("es", "PE"));
         return sdf.format(calendario.getTime());
     }
 
-    public static Long getTimeInMillis() {
+
+    public static Long getCurrentTimestamp() {
         Calendar calendario = Calendar.getInstance();
         return calendario.getTimeInMillis();
     }
 
-    public static int getYear() {
+    public static DateNumberModel getDateNumber() {
         Calendar calendario = Calendar.getInstance();
-        return calendario.get(Calendar.YEAR);
+        DateNumberModel dateNumber = new DateNumberModel();
+        dateNumber.setYear(calendario.get(Calendar.YEAR));
+        dateNumber.setMonth(calendario.get(Calendar.MONTH));
+        dateNumber.setDayOfMonth(calendario.get(Calendar.DAY_OF_MONTH));
+        return dateNumber;
     }
 
-    public static int getMonth() {
-        Calendar calendario = Calendar.getInstance();
-        return calendario.get(Calendar.MONTH);
-    }
-
-    public static int getDayOfMonth() {
-        Calendar calendario = Calendar.getInstance();
-        return calendario.get(Calendar.DAY_OF_MONTH);
-    }
-
-    public static String getDatetimeText(int year, int month, int day) {
+    public static String dateToString(int year, int month, int day) {
         Calendar calendario = Calendar.getInstance();
         calendario.set(year, month, day);
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", new Locale("es", "PE"));
@@ -44,36 +39,28 @@ public class CalendarUtils {
 
     }
 
-    public static String getDateText(int year, int month, int day) {
-        Calendar calendario = Calendar.getInstance();
-        calendario.set(year, month, day);
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", new Locale("es", "PE"));
-        return sdf.format(calendario.getTime());
+//    public static Date getDatetime() {
+//        return new Date();
+//    }
 
-    }
-
-    public static Date getDatetime() {
-        return new Date();
-    }
-
-    public static String getShortDatetime(Timestamp timestamp) {
+    public static String timestampToString(Timestamp timestamp) {
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", new Locale("es", "PE"));
         return sdf.format(timestamp.toDate());
     }
 
-    public static String getShortDatetime(Date date) {
+    public static String datetimeToString(Date date) {
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", new Locale("es", "PE"));
         return sdf.format(date);
     }
 
-    public static String getShortDate(Date date) {
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", new Locale("es", "PE"));
-        return sdf.format(date);
-    }
+//    public static String getShortDate(Date date) {
+//        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", new Locale("es", "PE"));
+//        return sdf.format(date);
+//    }
 
     public static Date startDate(String fecha) {
         try {
-            return getDatetimeFull(fecha, 0, 0, 0);
+            return getDatetimeCustom(fecha, 0, 0, 0);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -81,13 +68,13 @@ public class CalendarUtils {
 
     public static Date endDate(String fecha) {
         try {
-            return getDatetimeFull(fecha, 23, 59, 59);
+            return getDatetimeCustom(fecha, 23, 59, 59);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
 
-    private static Date getDatetimeFull(String fecha, int hour, int minute, int second) {
+    private static Date getDatetimeCustom(String fecha, int hour, int minute, int second) {
         try {
             SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", new Locale("es", "PE"));
             Date fechaFiltro = sdf.parse(fecha);
@@ -102,15 +89,15 @@ public class CalendarUtils {
         }
     }
 
-    public static Long StringToDate(String fecha) {
+    public static Long datetimeStringToTimestamp(String fechaHora) {
         try {
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", new Locale("es", "PE"));
-            Date fechaFiltro = sdf.parse(fecha);
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", new Locale("es", "PE"));
+            Date fechaFiltro = sdf.parse(fechaHora);
             Calendar cal = Calendar.getInstance();
             cal.setTime(fechaFiltro);
-            cal.set(Calendar.HOUR_OF_DAY, 0);
-            cal.set(Calendar.MINUTE, 0);
-            cal.set(Calendar.SECOND, 0);
+//            cal.set(Calendar.HOUR_OF_DAY, 0);
+//            cal.set(Calendar.MINUTE, 0);
+//            cal.set(Calendar.SECOND, 0);
             return cal.getTimeInMillis();
         } catch (Exception e) {
             throw new RuntimeException(e);

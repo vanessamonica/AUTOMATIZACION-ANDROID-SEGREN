@@ -9,7 +9,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.trabajo.FormularioModelo;
+import com.example.trabajo.modelos.FormularioModelo;
 import com.example.trabajo.R;
 import com.example.trabajo.utils.CalendarUtils;
 
@@ -39,12 +39,9 @@ public class FormAprobadoDetalleAdapter extends RecyclerView.Adapter<FormAprobad
         holder.tvTension.setText("Tensión: " + form.getTension());
         holder.tvLugar.setText("Subestación: " + form.getLugar());
 
-        Date fecha = form.getFechaSeleccionada(); // or form.getFechaSeleccionada()
+        Date fecha = form.getFechaSeleccionada();
         if (fecha != null) {
-//            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
-            holder.tvFecha.setText("Fecha: " + CalendarUtils.getShortDate(fecha));
-//            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
-//            holder.tvFecha.setText("Fecha y hora: " + sdf.format(fecha));
+            holder.tvFecha.setText("Fecha: " + CalendarUtils.datetimeToString(fecha));
         } else {
             holder.tvFecha.setText("Fecha: -");
         }

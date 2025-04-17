@@ -16,7 +16,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.trabajo.FormularioModelo;
+import com.example.trabajo.modelos.FormularioModelo;
 import com.example.trabajo.R;
 import com.example.trabajo.utils.CalendarUtils;
 
@@ -58,13 +58,13 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
 
     }
 
-    public void restaurarSelecciones(List<String> selecciones) {
-        this.selectedIds.clear();
-        if (selecciones != null) {
-            this.selectedIds.addAll(selecciones);
-        }
-        notifyDataSetChanged();
-    }
+//    public void restaurarSelecciones(List<String> selecciones) {
+//        this.selectedIds.clear();
+//        if (selecciones != null) {
+//            this.selectedIds.addAll(selecciones);
+//        }
+//        notifyDataSetChanged();
+//    }
 
     @NonNull
     @Override
@@ -83,7 +83,7 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
         holder.checkBox.setChecked(selectedIds.contains(form.getId()));
         // Configuración de fecha
         if (form.getFechaSeleccionada() != null) {
-            String fechaStr = CalendarUtils.getShortDate(form.getFechaSeleccionada());
+            String fechaStr = CalendarUtils.datetimeToString(form.getFechaSeleccionada());
             holder.tvFecha.setText("Fecha: " + fechaStr);
         } else {
             holder.tvFecha.setText("Fecha: -");
@@ -151,21 +151,6 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
             holder.tvFirma.setVisibility(View.GONE);
             holder.ivFirma.setVisibility(View.GONE);
         }
-//        // Si no se usa checkbox, se muestra el estado.
-//        if (!showCheckbox) {
-//            // Si el formulario ya está aprobado, mostrar "APROBADO" en verde; de lo contrario, "NO APROBADO" en rojo.
-//            if (form.isAprobado()) {
-//                holder.tvEstado.setVisibility(View.VISIBLE);
-//                holder.tvEstado.setText("APROBADO");
-//                holder.tvEstado.setTextColor(android.graphics.Color.GREEN);
-//            } else {
-//                holder.tvEstado.setVisibility(View.VISIBLE);
-//                holder.tvEstado.setText("NO APROBADO");
-//                holder.tvEstado.setTextColor(android.graphics.Color.RED);
-//            }
-//        } else {
-//            holder.tvEstado.setVisibility(View.GONE);
-//        }
 
         // Configurar CheckBox si se usa selección.
         if (showCheckbox && selectListener != null) {
@@ -222,7 +207,7 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
         public TextView tvCheckboxes;
         public TextView tvFirma;
         public TextView tvEstado;
-        ImageView ivFirma;
+        public ImageView ivFirma;
         public CheckBox checkBox;
 
         public FormularioViewHolder(@NonNull View itemView) {

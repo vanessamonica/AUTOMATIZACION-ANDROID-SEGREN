@@ -1,4 +1,4 @@
-package com.example.trabajo.normas.modelos;
+package com.example.trabajo.modelos;
 
 public class NormaModelo {
     private String titulo;

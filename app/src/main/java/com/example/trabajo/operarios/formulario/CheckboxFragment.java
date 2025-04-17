@@ -17,9 +17,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.trabajo.R;
 import com.example.trabajo.dataset.DataRepository;
 import com.example.trabajo.operarios.ViewModelOperador;
-import com.example.trabajo.operarios.modelos.FormularioSmallModelo;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FieldPath;
+import com.example.trabajo.modelos.FormularioSmallModelo;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.ArrayList;

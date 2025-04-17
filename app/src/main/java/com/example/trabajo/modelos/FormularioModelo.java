@@ -1,4 +1,4 @@
-package com.example.trabajo;
+package com.example.trabajo.modelos;
 
 import com.google.firebase.firestore.DocumentReference;
 import java.util.Date;

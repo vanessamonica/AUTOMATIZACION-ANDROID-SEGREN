@@ -1,4 +1,4 @@
-package com.example.trabajo.operarios.modelos;
+package com.example.trabajo.modelos;
 
 import java.util.ArrayList;
 
