@@ -162,7 +162,7 @@ public class PdfReportHelper {
                 canvas.drawRect(col1Left, top, col1Right, bottom, borderPaint);
 
                 // "logo_empresa" en el centro
-                Bitmap logoBmp = BitmapFactory.decodeResource(context.getResources(), R.drawable.logo_empresa);
+                Bitmap logoBmp = BitmapFactory.decodeResource(context.getResources(), R.drawable.nfpa2_logo);
                 if (logoBmp != null) {
                     int availableHeight = (int)(bottom - top - 10);
                     int availableWidth  = (int)(col1Right - col1Left - 10);
@@ -332,6 +332,22 @@ public class PdfReportHelper {
                 y = drawMainTable(document, page, canvas, margin, y, entry.getValue(), textPaint, linePaint, borderPaint, whitePaint);
 
                 // =============== FIRMA DE SUPERVISOR ===============
+                int espacioNecesarioFirma = 60;
+                if (y + espacioNecesarioFirma > pageHeight - margin) {
+                    // No hay espacio suficiente, crear nueva página
+                    document.finishPage(page);
+
+                    PdfDocument.PageInfo newPageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create();
+                    page = document.startPage(newPageInfo);
+                    canvas = page.getCanvas();
+
+                    // Redibujar el borde en la nueva página
+                    RectF outerRectNew = new RectF(margin / 2f, margin / 2f, pageWidth - margin / 2f, pageHeight - margin / 2f);
+                    canvas.drawRect(outerRectNew, borderPaint);
+
+                    y = margin; // Reiniciar posición Y en la nueva página
+                }
+
                 y += 25;
                 canvas.drawText("FIRMA DE SUPERVISOR:", margin, y, labelPaint);
 
