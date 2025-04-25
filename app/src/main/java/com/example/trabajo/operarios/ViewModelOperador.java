@@ -10,16 +10,12 @@ import com.example.trabajo.modelos.FormularioSmallModelo;
 import java.util.ArrayList;
 
 public class ViewModelOperador extends ViewModel {
-
-    // LiveData para observar cambios
     private final MutableLiveData<DialogFragment> _nextFragment = new MutableLiveData<>();
-//    private final MutableLiveData<FormularioEntity> _formularioEntity = new MutableLiveData<>();
     private FormularioSmallModelo _formularioModelo;
 
     // Método para disparar un evento
     public void goFragment(DialogFragment dialogFragment) {
         _nextFragment.setValue(dialogFragment);
-        //formChecks.setValue("El botón fue presionado");
     }
 
     public LiveData<DialogFragment> getFragment() {

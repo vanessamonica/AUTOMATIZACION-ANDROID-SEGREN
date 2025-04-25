@@ -22,30 +22,22 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.trabajo.dataset.DataRepository;
-import com.example.trabajo.modelos.LugarModel;
 import com.example.trabajo.normas.NormasActivity;
 import com.example.trabajo.operarios.OperadorActivity;
-import com.example.trabajo.operarios.ViewModelOperador;
 import com.example.trabajo.supervisores.SupervisorActivity;
-import com.example.trabajo.utils.SystemUtils;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.appcheck.FirebaseAppCheck;
 import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreSettings;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
     private Spinner spinnerRol;
     private FirebaseFirestore db;
-    private boolean isSpinnerInitialized = false;
+    //    private boolean isSpinnerInitialized = false;
     private static final int PERMISSION_REQUEST_CODE = 123;
     private String currentRole = "";
     private ViewModelBase viewModelBase;
@@ -143,7 +135,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void resetSpinner() {
-        isSpinnerInitialized = false;
+//        isSpinnerInitialized = false;
         spinnerRol.setSelection(0); // Vuelve a la posición inicial
     }
 

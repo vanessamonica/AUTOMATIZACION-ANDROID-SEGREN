@@ -10,7 +10,7 @@ import java.util.Locale;
 
 public class CalendarUtils {
 
-    public static String getCurrentDatetime() {
+    public static String getCurrentDatetimeStr() {
         Calendar calendario = Calendar.getInstance();
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", new Locale("es", "PE"));
         return sdf.format(calendario.getTime());
@@ -20,6 +20,11 @@ public class CalendarUtils {
     public static Long getCurrentTimestamp() {
         Calendar calendario = Calendar.getInstance();
         return calendario.getTimeInMillis();
+    }
+
+    public static Date getCurrentTime() {
+        Calendar calendario = Calendar.getInstance();
+        return calendario.getTime();
     }
 
     public static DateNumberModel getDateNumber() {

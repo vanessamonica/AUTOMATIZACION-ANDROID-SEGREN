@@ -57,7 +57,7 @@ public class GenerarReporteFragment extends DialogFragment {
             Log.d("GenerarReporte", "DNI recibido: " + dniSupervisor);
             Log.d("GenerarReporte", "Nombre recibido: " + nombreSupervisor);
         }
-//        cargarNombresEPP();
+
     }
 
     @NonNull
@@ -94,16 +94,6 @@ public class GenerarReporteFragment extends DialogFragment {
 
         return dialog;
     }
-
-//    private void cargarNombresEPP() {
-//        FirebaseFirestore.getInstance().collection("epp")
-//                .get()
-//                .addOnSuccessListener(querySnapshot -> {
-//                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-//                        eppNombres.put(doc.getId(), doc.getString("nombre"));
-//                    }
-//                });
-//    }
 
     @Override
     public void onDestroyView() {
@@ -163,12 +153,12 @@ public class GenerarReporteFragment extends DialogFragment {
         Map<String, Object> reporte = new HashMap<>();
         reporte.put("dni_supervisor", dniSupervisor);
         reporte.put("nombre_supervisor", nombreSupervisor);
-//        reporte.put("fecha", CalendarUtils.getDatetime());
-        reporte.put("fecha", CalendarUtils.getCurrentTimestamp());
+        reporte.put("fecha", CalendarUtils.getCurrentTime());
         reporte.put("firma", firmaBase64);
         reporte.put("formularios", formIds);
         reporte.put("estado", "FIRMADO");
 
+        // Guardar en Firestore
         DataRepository.getInstance().registrarReporteSupervisor(getContext(), reporte, new DataRepository.OnSupervisorReportSavedListener() {
             @Override
             public void onSupervisorReportSaved(String result) {
@@ -183,29 +173,7 @@ public class GenerarReporteFragment extends DialogFragment {
                 Toast.makeText(getContext(), errorMessage, Toast.LENGTH_SHORT).show();
             }
         });
-        // Guardar en Firestore
-//        FirebaseFirestore.getInstance().collection("reportes")
-//                .add(reporte)
-//                .addOnSuccessListener(documentReference -> {
-//                    btnGuardar.setEnabled(false);
-//                    // Verificar si el Fragment está adjunto antes de mostrar Toast
-//                    if (isAdded()) {
-//                        Toast.makeText(requireContext(), "Reporte guardado", Toast.LENGTH_SHORT).show();
-//                    }
-//
-//                    // Navegar al fragmento anterior
-//                    if (getActivity() != null) {
-//                        actualizarFormulariosAprobados();
-//                        dismiss();
-//                    }
-//
-//                })
-//                .addOnFailureListener(e -> {
-//                    if (isAdded()) {
-//                        Toast.makeText(requireContext(), "Error al guardar reporte: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-//                    }
-//                    Log.e("Firestore", "Error", e);
-//                });
+
     }
 
     private void actualizarFormulariosAprobados() {

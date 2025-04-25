@@ -8,6 +8,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.trabajo.ViewModelBase;
 import com.example.trabajo.modelos.FormularioModelo;
+import com.example.trabajo.modelos.NormaModelo;
+import com.example.trabajo.normas.adapters.NormaAdapter;
 import com.example.trabajo.operarios.adapters.FormOperadorAdapter;
 import com.example.trabajo.utils.CalendarUtils;
 import com.example.trabajo.utils.ProgressDialogManager;
@@ -48,6 +50,7 @@ public class DataRepository {
         db.collection("supervisores").document(dni)
                 .get()
                 .addOnCompleteListener(task -> {
+                    ProgressDialogManager.getInstance().dismissProgressDialog();
                     if (task.isSuccessful() && task.getResult().exists()) {
                         DocumentSnapshot document = task.getResult();
                         // Obtener el valor como Object y convertirlo a String
@@ -74,6 +77,7 @@ public class DataRepository {
                 .orderBy("fechaCreacion", Query.Direction.DESCENDING) // Ordenar por fecha descendente
                 .get()
                 .addOnCompleteListener(task -> {
+                    ProgressDialogManager.getInstance().dismissProgressDialog();
                     if (task.isSuccessful()) {
                         formularioModelos.clear();
                         for (QueryDocumentSnapshot document : task.getResult()) {
@@ -86,7 +90,7 @@ public class DataRepository {
                     } else {
                         Toast.makeText(context, "Error al cargar datos", Toast.LENGTH_SHORT).show();
                     }
-                    ProgressDialogManager.getInstance().dismissProgressDialog();
+
                 }).addOnFailureListener(error -> {
                     error.printStackTrace();
                     ProgressDialogManager.getInstance().dismissProgressDialog();
@@ -181,6 +185,7 @@ public class DataRepository {
         }
 
         query.get().addOnSuccessListener(querySnapshot -> {
+            ProgressDialogManager.getInstance().dismissProgressDialog();
             List<FormularioModelo> formularioModelos = new ArrayList<>();
             for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
                 FormularioModelo form = doc.toObject(FormularioModelo.class);
@@ -191,7 +196,6 @@ public class DataRepository {
                 }
             }
 
-            ProgressDialogManager.getInstance().dismissProgressDialog();
             listener.onFormularioFilteredLoaded(formularioModelos);
 
         }).addOnFailureListener(e -> {
@@ -213,6 +217,98 @@ public class DataRepository {
                     ProgressDialogManager.getInstance().dismissProgressDialog();
                     listener.onError("Error al guardar reporte: " + e.getMessage());
                 });
+    }
+
+    public void cargarFormularioPendientes(Context context, DataRepository.OnFormularioPendientesListener listener) {
+        ProgressDialogManager.getInstance().showProgressDialog(context, "Cargando datos ...");
+
+        Query query = db.collection("formularios")
+                .whereEqualTo("aprobado", false)
+                .orderBy("fechaCreacion", Query.Direction.DESCENDING);
+
+        query.get().addOnSuccessListener(querySnapshot -> {
+            ProgressDialogManager.getInstance().dismissProgressDialog();
+            List<FormularioModelo> formularioModelos = new ArrayList<>();
+            for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                FormularioModelo form = doc.toObject(FormularioModelo.class);
+                if (form != null) {
+                    form.setId(doc.getId());
+                    form.setRef(doc.getReference());
+                    formularioModelos.add(form);
+                }
+            }
+            listener.onSuccess(formularioModelos);
+
+        }).addOnFailureListener(e -> {
+            ProgressDialogManager.getInstance().dismissProgressDialog();
+            listener.onError(e.getMessage());
+        });
+
+    }
+
+    public void cargarReporteFormularioAprobados(Context context,String dniSupervisor, DataRepository.OnReporteFormularioAprobadoListener listener) {
+        ProgressDialogManager.getInstance().showProgressDialog(context, "Cargando datos ...");
+        db.collection("reportes")
+                .whereEqualTo("dni_supervisor", dniSupervisor)
+                .orderBy("fecha", Query.Direction.DESCENDING)
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    ProgressDialogManager.getInstance().dismissProgressDialog();
+                    List<Map<String, Object>> reporteAprobados = new ArrayList<>();
+                    int totalDocumentos = querySnapshot.size();
+                    int contador = 1;
+
+                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                        Map<String, Object> data = doc.getData();
+                        data.put("numero_secuencia", totalDocumentos - contador + 1);
+                        contador++;
+                        data.put("fecha_aprobacion", CalendarUtils.timestampToString((com.google.firebase.Timestamp) data.get("fecha")));
+                        reporteAprobados.add(data);
+                    }
+                    listener.onSuccess(reporteAprobados);
+
+                })
+                .addOnFailureListener(e -> {
+                    ProgressDialogManager.getInstance().dismissProgressDialog();
+                    listener.onError(e.getMessage());
+                });
+    }
+
+    public void cargarInformacionNormas(Context context, DataRepository.OnInformacionNomasdListener listener) {
+        ProgressDialogManager.getInstance().showProgressDialog(context, "Cargando datos ...");
+        db.collection("normas")
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    ProgressDialogManager.getInstance().dismissProgressDialog();
+                    List<NormaModelo> normas = new ArrayList<>();
+                    for (QueryDocumentSnapshot document : querySnapshot) {
+                        NormaModelo norma = document.toObject(NormaModelo.class);
+                        normas.add(norma);
+                    }
+                    listener.onSuccess(normas);
+
+                })
+                .addOnFailureListener(e -> {
+                    ProgressDialogManager.getInstance().dismissProgressDialog();
+                    listener.onError(e.getMessage());
+                });
+    }
+
+    public interface OnInformacionNomasdListener {
+        void onSuccess(List<NormaModelo> resultInformacionNormas);
+
+        void onError(String errorMessage);
+    }
+    public interface OnReporteFormularioAprobadoListener {
+        void onSuccess(List<Map<String, Object>> resultReporteAprobados);
+
+        void onError(String errorMessage);
+    }
+
+    public interface OnFormularioPendientesListener {
+        void onSuccess(List<FormularioModelo> formularioModelos);
+
+        void onError(String errorMessage);
     }
 
     public interface OnAuthListener {

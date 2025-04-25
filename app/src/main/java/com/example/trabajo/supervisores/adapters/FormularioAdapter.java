@@ -58,13 +58,6 @@ public class FormularioAdapter extends RecyclerView.Adapter<FormularioAdapter.Fo
 
     }
 
-//    public void restaurarSelecciones(List<String> selecciones) {
-//        this.selectedIds.clear();
-//        if (selecciones != null) {
-//            this.selectedIds.addAll(selecciones);
-//        }
-//        notifyDataSetChanged();
-//    }
 
     @NonNull
     @Override

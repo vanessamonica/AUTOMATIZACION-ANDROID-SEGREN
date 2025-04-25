@@ -30,12 +30,8 @@ import com.example.trabajo.supervisores.adapters.AprobacionGrupoAdapter;
 import com.example.trabajo.supervisores.adapters.FormPendienteAdapter;
 import com.example.trabajo.supervisores.adapters.FormularioAdapter;
 import com.example.trabajo.utils.CalendarUtils;
-import com.example.trabajo.utils.ProgressDialogManager;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputLayout;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -45,7 +41,6 @@ import java.util.Map;
 
 
 public class PendienteFragment extends Fragment {
-    private FirebaseFirestore db;
     private List<FormularioModelo> formularioModelos = new ArrayList<>();
     private List<String> selectedFormIds = new ArrayList<>();
     private Map<String, FormularioModelo> formulariosSeleccionados = new HashMap<>();
@@ -126,7 +121,7 @@ public class PendienteFragment extends Fragment {
             dniSupervisor = getArguments().getString("dniSupervisor");
             nombreSupervisor = getArguments().getString("nombreSupervisor");
         }
-        db = FirebaseFirestore.getInstance();
+
         calendario = Calendar.getInstance();
     }
 
@@ -157,27 +152,19 @@ public class PendienteFragment extends Fragment {
     }
 
     private void cargarFormulariosPendientes() {
-        ProgressDialogManager.getInstance().showProgressDialog(requireContext(), "Cargando datos ...");
-        Query query = db.collection("formularios")
-                .whereEqualTo("aprobado", false)
-                .orderBy("fechaCreacion", Query.Direction.DESCENDING);
-
-        query.get().addOnSuccessListener(querySnapshot -> {
-            formularioModelos.clear();
-            for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-                FormularioModelo form = doc.toObject(FormularioModelo.class);
-                if (form != null) {
-                    form.setId(doc.getId());
-                    form.setRef(doc.getReference());
-                    formularioModelos.add(form);
-                }
+        DataRepository.getInstance().cargarFormularioPendientes(getContext(), new DataRepository.OnFormularioPendientesListener() {
+            @Override
+            public void onSuccess(List<FormularioModelo> resultFormularioModelos) {
+                formularioModelos.clear();
+                formularioModelos.addAll(resultFormularioModelos);
+                formularioAdapter.restaurarSelecciones(selectedFormIds); // Restaurar selecciones
+                formularioAdapter.notifyDataSetChanged();
             }
-            formularioAdapter.restaurarSelecciones(selectedFormIds); // Restaurar selecciones
-            formularioAdapter.notifyDataSetChanged();
-            ProgressDialogManager.getInstance().dismissProgressDialog();
-        }).addOnFailureListener(e -> {
-            ProgressDialogManager.getInstance().dismissProgressDialog();
-            Toast.makeText(getContext(), "Error al cargar formularios", Toast.LENGTH_SHORT).show();
+
+            @Override
+            public void onError(String errorMessage) {
+                Toast.makeText(getContext(), "Error al cargar formularios " + errorMessage, Toast.LENGTH_SHORT).show();
+            }
         });
 
     }
@@ -187,11 +174,6 @@ public class PendienteFragment extends Fragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerView.setAdapter(formularioAdapter);
     }
-//    private void configurarRecyclerView() {
-//        formularioAdapter = new FormularioAdapter(formularioModelos, true, selectListener, false);
-//        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-//        recyclerView.setAdapter(formularioAdapter);
-//    }
 
     private void configurarListeners() {
         fabFiltro.setOnClickListener(v -> mostrarDialogoFiltros());
@@ -208,7 +190,6 @@ public class PendienteFragment extends Fragment {
         ImageButton btnImgCalendar = dialogView.findViewById(R.id.btnImgCalendar);
         Button btnAplicar = dialogView.findViewById(R.id.btnAplicarFiltro);
 
-        //actualizado begin
         HashMap<String, List<String>> lugarTensiones = viewModelBase.getLugarTensiones();
         List<String> lugarList = new ArrayList<>(lugarTensiones.keySet());
         lugarList.sort((valor1, valor2) -> {
@@ -223,7 +204,6 @@ public class PendienteFragment extends Fragment {
                 lugarList
         );
         spSubestacionDialog.setAdapter(adapter);
-        //actualizado end
 
         spSubestacionDialog.setOnItemClickListener((parent, v, position, id) -> {
             String nombreSubestacion = parent.getItemAtPosition(position).toString();
@@ -242,9 +222,6 @@ public class PendienteFragment extends Fragment {
             spTensionDialog.setText(tensionList.get(0), false);
         });
 
-
-//        etFechaDialog.setOnClickListener(v -> mostrarDatePickerDialog());
-
         btnImgCalendar.setOnClickListener(v -> mostrarDatePickerDialog());
 
         TextInputLayout textInputLayout = dialogView.findViewById(R.id.TextInputLayoutFechaFiltro);
@@ -254,12 +231,9 @@ public class PendienteFragment extends Fragment {
 
         btnAplicar.setOnClickListener(v -> aplicarFiltrosDesdeDialogo());
 
-        //cargarSubestacionesDialog();
-
         builder.setView(dialogView);
         filtroDialog = builder.create();
         filtroDialog.show();
-//        Log.d("PendienteFragment", BlpUtils.getCurrentDatetime());
 
     }
 
@@ -317,51 +291,6 @@ public class PendienteFragment extends Fragment {
                 });
 
     }
-//    private void cargarFormularios(String subestacion, String tension, String fecha) {
-//        Query query = db.collection("formularios")
-//                .whereEqualTo("aprobado", false);
-//
-//        if (subestacion != null) {
-////            query = query.whereEqualTo("lugar", lugaresMapping.get(subestacion));
-//            query = query.whereEqualTo("lugar", subestacion);
-//        }
-//        if (tension != null) {
-//            query = query.whereEqualTo("tension", tension);
-//        }
-//        if (fecha != null) {
-//            try {
-//                Date startDate = BlpUtils.startDate(fecha);
-//                Date endDate = BlpUtils.endDate(fecha);
-//                query = query.whereGreaterThanOrEqualTo("fechaSeleccionada", startDate)
-//                        .whereLessThanOrEqualTo("fechaSeleccionada", endDate);
-//            } catch (Exception e) {
-//                Toast.makeText(getContext(), "Formato de fecha inválido", Toast.LENGTH_SHORT).show();
-//                return;
-//            }
-//        }
-//        query.get().addOnSuccessListener(querySnapshot -> {
-//            if (!isAdded()) return;
-//            formularioModelos.clear();
-//            for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-//                FormularioModelo form = doc.toObject(FormularioModelo.class);
-//                if (form != null) {
-//                    form.setId(doc.getId()); // <--- Usar doc.getId() en lugar de getReference().getPath()
-//                    form.setRef(doc.getReference());
-//                    formularioModelos.add(form);
-//                }
-//            }
-//            formularioAdapter.restaurarSelecciones(selectedFormIds); // <--- Restaurar ANTES de notificar
-//            formularioAdapter.notifyDataSetChanged();
-//
-//            if (formularioModelos.isEmpty() && isAdded()) {
-//                Toast.makeText(getContext(), "No se encontro formularios", Toast.LENGTH_SHORT).show();
-//            }
-//        }).addOnFailureListener(e -> {
-//            if (isAdded()) {
-//                Toast.makeText(getContext(), "Error al cargar formularios", Toast.LENGTH_SHORT).show();
-//            }
-//        });
-//    }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
@@ -375,7 +304,6 @@ public class PendienteFragment extends Fragment {
         if (savedInstanceState != null) {
             selectedFormIds = savedInstanceState.getStringArrayList("selectedFormIds");
             formularioAdapter.restaurarSelecciones(selectedFormIds);
-//            actualizarVisibilidadBotonReporte();
         }
     }
 

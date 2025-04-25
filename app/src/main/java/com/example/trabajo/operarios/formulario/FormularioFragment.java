@@ -62,7 +62,7 @@ public class FormularioFragment extends DialogFragment {
 
         // Configuración de fecha
         etFecha.setOnClickListener(v -> mostrarDatePicker());
-        etFecha.setText(CalendarUtils.getCurrentDatetime());
+        etFecha.setText(CalendarUtils.getCurrentDatetimeStr());
 
         etDni.setFilters(new InputFilter[]{
                 new InputFilter.LengthFilter(8),

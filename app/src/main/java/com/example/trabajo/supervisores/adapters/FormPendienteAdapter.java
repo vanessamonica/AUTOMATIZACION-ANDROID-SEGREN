@@ -25,37 +25,15 @@ import java.util.List;
 public class FormPendienteAdapter extends RecyclerView.Adapter<FormPendienteAdapter.FormPendienteViewHolder> {
     private List<String> selectedIds;
     private List<FormularioModelo> formularioModelos;
-    //    private boolean showCheckbox;
     private FormularioAdapter.OnFormularioSelectListener selectListener;
-//    private boolean esModoAprobados;
 
-//    public void setEsModoAprobados(boolean esAprobados) {
-//        this.esModoAprobados = esAprobados;
-//        notifyDataSetChanged(); // Forzar actualización de vistas
-//    }
-
-//    public void setMostrarCheckboxes(boolean mostrar) {
-//        this.showCheckbox = mostrar;
-//        notifyDataSetChanged();
-//    }
-
-    public interface OnFormularioSelectListener {
-        void onFormularioSelected(String formId, boolean selected);
-
-        boolean isFormularioSelected(String formId);
-    }
-
-    public FormPendienteAdapter(List<FormularioModelo> formularioModelos,
-//                             boolean showCheckbox,
-                                FormularioAdapter.OnFormularioSelectListener selectListener
-//                             boolean esModoAprobados
+    public FormPendienteAdapter(
+            List<FormularioModelo> formularioModelos,
+            FormularioAdapter.OnFormularioSelectListener selectListener
     ) {
         this.formularioModelos = formularioModelos;
-//        this.showCheckbox = showCheckbox;
         this.selectListener = selectListener;
-//        this.esModoAprobados = esModoAprobados;
         this.selectedIds = new ArrayList<>();
-
     }
 
     public void restaurarSelecciones(List<String> selecciones) {
