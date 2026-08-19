@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Formulario EPP</string>
+    <string name="app_name">SEGREN</string>
     <string name="default_web_client_id">1073024436175-lshikl2553rjbg1npio282relt4080ml.apps.googleusercontent.com</string>
     <string name="photo_desc">Tomar foto</string>
     <string name="prompt_estacion">Seleccione la estación</string>

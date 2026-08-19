@@ -78,11 +78,5 @@
             android:textAlignment="center"
             android:text="@string/header_title" />
 
-        <ImageView
-            android:id="@+id/imageView3"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_gravity="end"
-            app:srcCompat="@drawable/osha" />
     </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

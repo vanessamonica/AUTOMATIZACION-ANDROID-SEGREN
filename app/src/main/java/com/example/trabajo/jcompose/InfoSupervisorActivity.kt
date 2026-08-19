@@ -18,10 +18,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.trabajo.jcompose.ui.theme.PrimaryColor
 import com.example.trabajo.jcompose.ui.theme.TRABAJOTheme
 
 import java.io.BufferedReader
@@ -97,7 +99,7 @@ fun InformacionSupervisor(codigo: String) {
 
 
         item {
-            TitleStyleTable("Norma 1")
+            TitleStyleTable("Distancias de Protección contra Arco Eléctrico (NFPA 70E)")
         }
         itemsIndexed(tabla1) { index, item ->
             if (index == 0) {
@@ -132,7 +134,7 @@ fun InformacionSupervisor(codigo: String) {
         }
 
         item {
-            TitleStyleTable("Norma 2")
+            TitleStyleTable("EPPs según categoría y nivel de tensión (NFPA 70 OSHAS)")
         }
         itemsIndexed(tabla2) { index, item ->
             if (index == 0) {
@@ -178,7 +180,7 @@ fun InformacionSupervisor(codigo: String) {
         }
 
         item {
-            TitleStyleTable("Norma 3")
+            TitleStyleTable("Comparación de Guantes Según la Tensión")
         }
         itemsIndexed(tabla3) { index, item ->
             if (index == 0) {
@@ -224,7 +226,7 @@ fun InformacionSupervisor(codigo: String) {
         }
 
         item {
-            TitleStyleTable("Norma 4")
+            TitleStyleTable("Distancias de las Fronteras Según Niveles de Tensión")
         }
 
         itemsIndexed(tabla4) { index, item ->
@@ -282,7 +284,7 @@ fun InformacionSupervisor(codigo: String) {
         }
 
         item {
-            TitleStyleTable("Norma 5")
+            TitleStyleTable("Definiciones Clave")
         }
         itemsIndexed(tabla5) { index, item ->
             if (index == 0) {
@@ -337,7 +339,7 @@ fun InformacionSupervisor(codigo: String) {
         }
 
         item {
-            TitleStyleTable("Potencia de arco")
+            TitleStyleTable("Potencia de arco según niveles de tensión")
         }
         itemsIndexed(tabla_potencia) { index, item ->
             if (index == 0) {
@@ -423,7 +425,8 @@ fun TitleStyleTable(title:String){
     )
     Text(
         text = title,
-        fontSize = 16.sp,
-        fontWeight = FontWeight.Bold
+        fontSize = 18.sp,
+        fontWeight = FontWeight.Bold,
+        color = PrimaryColor,
     )
 }
